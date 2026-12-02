@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111113">
+<title></title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #111113;
+    --surface: #1b1b1e;
+    --border: #2d2d31;
+    --text: #f2f2ef;
+    --text-2: #9c9c96;
+    --primary: #f2f2ef;
+    --primary-text: #111113;
+    --bubble-peer: #232327;
+    --danger: #e5736b;
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+    --r1: 8px; --r2: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.5; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: var(--s5) var(--s4) var(--s4); display: flex; flex-direction: column; min-height: 100dvh; }
+  .head { display: flex; align-items: center; gap: var(--s2); }
+  .head svg { flex: none; }
+  h1 { font-size: 19px; font-weight: 600; margin: 0; letter-spacing: .02em; }
+  .method { color: var(--text-2); font-size: 12px; margin-top: var(--s1); }
+  .howto { margin-top: var(--s5); border-top: 1px solid var(--border); padding-top: var(--s4); }
+  .howto div { color: var(--text-2); font-size: 13px; margin-top: var(--s1); }
+  .howto div:first-child { margin-top: 0; }
+  .howto b { color: var(--text); font-weight: 600; margin-right: var(--s2); }
+  .card { margin-top: var(--s5); border-top: 1px solid var(--border); padding-top: var(--s4); }
+  label { display: block; font-size: 13px; color: var(--text-2); margin: var(--s4) 0 var(--s2); }
+  label:first-child { margin-top: 0; }
+  input, select, textarea { width: 100%; font-size: 16px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: var(--r1); padding: 10px var(--s3); outline: none; }
+  textarea { font-size: 14px; resize: vertical; }
+  .noticebar { border: 1px solid var(--border); border-radius: var(--r1); padding: var(--s3); font-size: 13px; margin-bottom: var(--s4); white-space: pre-wrap; word-break: break-word; }
+  input:focus, select:focus { border-color: var(--text); }
+  button { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); font-size: 15px; border-radius: var(--r1); padding: 11px var(--s4); cursor: pointer; border: 1px solid transparent; }
+  button.primary { background: var(--primary); color: var(--primary-text); font-weight: 600; width: 100%; margin-top: var(--s3); }
+  button.secondary { background: var(--bg); color: var(--text); border-color: var(--border); width: 100%; margin-top: var(--s3); }
+  button:disabled { opacity: .4; cursor: default; }
+  #resumeBtn { display: none; }
+  #inviteBox { display: none; margin-top: var(--s4); }
+  .linkrow { display: flex; gap: var(--s2); align-items: stretch; }
+  #inviteLink, #myFriendLink { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; word-break: break-all; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r1); padding: var(--s3); }
+  #copyBtn { flex: none; background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 0 var(--s4); }
+  .note { color: var(--text-2); font-size: 12px; margin-top: var(--s2); }
+  #chat { display: none; flex: 1; flex-direction: column; margin-top: var(--s4); }
+  .chatbar { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s3); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: var(--s3) 0; }
+  .chatmeta { min-width: 0; flex: 1; }
+  #backBtn { flex: none; background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 6px var(--s3); font-size: 13px; }
+  .status { font-size: 13px; }
+  .fp { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; color: var(--text-2); margin-top: var(--s1); word-break: break-all; white-space: pre-line; }
+  #purgeBtn { flex: none; background: var(--bg); color: var(--text-2); border: 1px solid var(--border); padding: 6px var(--s3); font-size: 13px; }
+  #reconnectBtn, #lockBtn, #codesBtn { display: none; margin-top: var(--s2); background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 6px var(--s3); font-size: 13px; }
+  #plusBtn { flex: none; background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 0 var(--s3); }
+  #plusMenu { display: none; grid-template-columns: repeat(4, 1fr); gap: var(--s2); border-top: 1px solid var(--border); padding: var(--s3) 0 calc(var(--s3) + env(safe-area-inset-bottom)); }
+  #plusMenu button { flex-direction: column; gap: var(--s2); background: var(--bg); color: var(--text-2); border: none; padding: var(--s2); font-size: 12px; }
+  .filebar { height: 4px; background: var(--border); border-radius: 2px; margin-top: var(--s2); overflow: hidden; min-width: 140px; }
+  .filefill { height: 100%; width: 0; background: var(--text-2); }
+  .me .filefill { background: var(--primary-text); opacity: .55; }
+  .filestat { font-size: 11px; opacity: .65; margin-top: 2px; }
+  .fileimg { display: block; max-width: 100%; border-radius: var(--r1); margin-top: var(--s2); }
+  .filelink { color: inherit; display: inline-block; margin-top: var(--s2); }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--s3); }
+  #acctBtn, #friendsBtn, #inboxBtn { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 6px var(--s3); font-size: 13px; }
+  body.standalone .acctOnly { display: none; }
+  #inboxBadge { display: none; background: var(--danger); color: #fff; border-radius: 999px; font-size: 11px; line-height: 1; padding: 2px 5px; }
+  .friendrow { display: flex; align-items: center; gap: var(--s2); padding: var(--s2) 0; border-bottom: 1px solid var(--border); }
+  .friendrow .fname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .friendrow button { flex: none; background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 4px var(--s3); font-size: 13px; }
+  .friendrow .fdel { color: var(--danger); }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: flex-start; justify-content: center; padding: var(--s5) var(--s3); z-index: 60; overflow-y: auto; }
+  .modal .sheet { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r2); padding: var(--s4); width: 100%; max-width: 430px; }
+  #fp { display: none; margin-top: var(--s2); }
+  #fp > div { margin-top: var(--s1); }
+  .kickBtn { background: var(--bg); color: var(--danger); border: 1px solid var(--border); border-radius: var(--r1); padding: 2px var(--s3); font-size: 12px; margin-left: var(--s2); }
+  #msgs { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: var(--s2); padding: var(--s4) 0; }
+  .msg { max-width: 82%; padding: var(--s2) var(--s3); border-radius: var(--r2); word-break: break-word; white-space: pre-wrap; }
+  .msg .who { font-size: 11px; color: var(--text-2); margin-bottom: 2px; }
+  .me { align-self: flex-end; background: var(--primary); color: var(--primary-text); }
+  .peer { align-self: flex-start; background: var(--bubble-peer); }
+  .sys { align-self: center; color: var(--text-2); font-size: 12px; text-align: center; max-width: 88%; }
+  .warn { align-self: center; color: var(--danger); font-size: 13px; text-align: center; max-width: 88%; }
+  .inputrow { display: flex; gap: var(--s2); padding-bottom: env(safe-area-inset-bottom); }
+  .inputrow input { flex: 1; border-radius: var(--r1); }
+  .inputrow button { flex: none; background: var(--primary); color: var(--primary-text); padding: 0 var(--s4); }
+  .foot { margin-top: var(--s5); border-top: 1px solid var(--border); padding-top: var(--s3); color: var(--text-2); font-size: 12px; }
+  .msg .readtag { font-size: 11px; opacity: .65; text-align: right; margin-top: 2px; }
+  #inviteRow { display: none; align-items: center; justify-content: flex-end; gap: var(--s3); border-bottom: 1px solid var(--border); padding: var(--s3) 0; font-size: 13px; color: var(--text-2); }
+  #shareBtn { flex: none; background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 6px var(--s3); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar" id="topbar">
+    <div style="display:flex;gap:var(--s2)">
+      <button id="friendsBtn" style="display:none" aria-label="好友列表">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button id="inboxBtn" style="display:none" aria-label="好友申请">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        <span id="inboxBadge"></span>
+      </button>
+    </div>
+    <button id="acctBtn">账号登录</button>
+  </div>
+  <div class="howto" style="margin-top:0;border-top:none;padding-top:0">
+    <div><b>1</b>填写昵称，创建房间</div>
+    <div><b>2</b>把邀请链接发给对方</div>
+    <div><b>3</b>对方打开链接，自动建立加密会话</div>
+  </div>
+
+  <div id="noticeBar" class="noticebar" style="display:none"></div>
+
+  <div class="card" id="joinCard">
+    <div id="homeNotice" style="display:none;color:var(--danger);font-size:13px;margin-bottom:var(--s3)"></div>
+    <label for="nick">昵称</label>
+    <input id="nick" autocomplete="off" placeholder="输入昵称">
+    <label for="roomSize">房间人数</label>
+    <select id="roomSize"></select>
+    <button class="primary" id="createBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      创建房间
+    </button>
+    <button class="secondary" id="resumeBtn">继续上次聊天</button>
+    <div id="inviteBox">
+      <label>邀请链接</label>
+      <div class="linkrow">
+        <div id="inviteLink"></div>
+        <button id="copyBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span id="copyLabel">复制</span>
+        </button>
+      </div>
+      <div class="note">链接不含密钥。</div>
+    </div>
+    <label for="roomInput">用房间号加入</label>
+    <input id="roomInput" autocomplete="off" placeholder="输入房间号">
+    <button class="secondary" id="joinBtn">加入房间</button>
+    <div class="foot">
+      <p>本站全部通信均为端到端加密。消息与文件在设备上加密后传输，服务器仅转发密文，无法解密；密文在服务器暂存 168 小时。</p>
+      <button class="secondary" id="cryptoToggle" style="width:auto;margin-top:var(--s2);padding:4px 12px;font-size:12px">展开详细说明</button>
+      <div id="cryptoDetail" style="display:none;margin-top:var(--s3)">
+        <p style="color:var(--text);margin-bottom:var(--s1)">加密方式</p>
+        <p>进入房间后，各设备在本机生成 ECDH P-256 密钥对，仅交换公钥。会话密钥由本机私钥与对方公钥协商得出，并经 HKDF 派生；私钥与会话密钥从不发送至服务器。每条消息使用 AES-256-GCM 独立加密，随机数不重复。服务器仅转发并暂存密文 168 小时，不持有任何解密材料。邀请链接包含房间号与创建者公钥指纹，用于核对对方身份；成员列表中的安全码由双方公钥计算得出，可另行核对。</p>
+        <p style="color:var(--text);margin:var(--s3) 0 var(--s1)">文件传输</p>
+        <p>文件在发送方设备上按 24 KB 分片，每片使用与消息相同的会话密钥加密后发送，服务器仅转发、不暂存。接收方收齐全部分片后在本机解密并重组。文件仅在双方同时位于房间时传输，单个文件上限 100 MB。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="authView"><div class="sheet">
+    <button class="secondary" id="authBackBtn" style="width:auto;margin-bottom:var(--s3)">返回</button>
+    <label for="acctUser">用户名</label>
+    <input id="acctUser" autocomplete="username" placeholder="3–20 位字母、数字或下划线">
+    <label for="acctPass">密码</label>
+    <input id="acctPass" type="password" autocomplete="current-password" placeholder="输入密码">
+    <div class="note">6–20 位，必须包含英文字母，可含数字或特殊符号</div>
+    <label for="acctPass2">确认密码（注册时填写）</label>
+    <input id="acctPass2" type="password" autocomplete="new-password" placeholder="再次输入密码">
+    <div id="authErr" style="color:var(--danger);font-size:13px;min-height:16px;margin-bottom:var(--s2)"></div>
+    <button class="primary" id="loginBtn">登录</button>
+    <button class="secondary" id="registerBtn">注册新账号</button>
+    <div style="display:flex;justify-content:flex-end;margin-top:var(--s2)"><button class="secondary" id="recoverLinkBtn" style="width:auto">账号找回</button></div>
+    <div class="note">未开启消息提醒的账号，密码无法找回。</div>
+  </div></div>
+
+  <div class="modal" id="recoverView"><div class="sheet">
+    <button class="secondary" id="recoverBackBtn" style="width:auto;margin-bottom:var(--s3)">返回</button>
+    <label for="recoverUser">用户名</label>
+    <input id="recoverUser" autocomplete="username" placeholder="输入用户名">
+    <button class="secondary" id="recoverSendBtn" style="margin-top:var(--s3)">发送验证码</button>
+    <label for="recoverCode" style="margin-top:var(--s4)">验证码</label>
+    <input id="recoverCode" inputmode="numeric" autocomplete="one-time-code" placeholder="邮箱收到的 6 位验证码">
+    <label for="recoverPass" style="margin-top:var(--s4)">新密码</label>
+    <input id="recoverPass" type="password" autocomplete="new-password" placeholder="输入新密码">
+    <input id="recoverPass2" type="password" autocomplete="new-password" placeholder="再次输入新密码">
+    <div class="note">6–20 位，必须包含英文字母，可含数字或特殊符号</div>
+    <div id="recoverMsg" style="font-size:13px;min-height:16px;margin-bottom:var(--s2)"></div>
+    <button class="primary" id="recoverBtn">确认找回</button>
+    <div class="note">仅限已开启消息提醒的账号。找回将重置身份密钥，历史消息将无法解密。</div>
+  </div></div>
+
+  <div class="modal" id="settingsView"><div class="sheet">
+    <button class="secondary" id="setBackBtn" style="width:auto;margin-bottom:var(--s3)">返回</button>
+    <label>账号</label>
+    <div id="setAcctName" style="margin-bottom:var(--s3)"></div>
+    <div class="acctOnly">
+    <label for="oldPassInput">更换密码</label>
+    <input id="oldPassInput" type="password" autocomplete="current-password" placeholder="原密码">
+    <input id="newPassInput" type="password" autocomplete="new-password" placeholder="新密码">
+    <div class="note">6–20 位，必须包含英文字母，可含数字或特殊符号</div>
+    <div id="pwMsg" style="font-size:13px;min-height:16px;margin-bottom:var(--s2)"></div>
+    <button class="secondary" id="pwBtn">更换密码</button>
+    <label style="margin-top:var(--s4)">我的好友链接</label>
+    <div class="linkrow">
+      <div id="myFriendLink"></div>
+      <button id="copyFriendBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span id="copyFriendLabel">复制</span>
+      </button>
+    </div>
+    <button class="secondary" id="setFriendsBtn" style="margin-top:var(--s4)">好友列表</button>
+    <label for="friendInput" style="margin-top:var(--s4)">添加好友（对方用户名）</label>
+    <input id="friendInput" autocomplete="off" placeholder="输入对方用户名">
+    <div id="friendErr" style="color:var(--danger);font-size:13px;min-height:16px;margin-bottom:var(--s2)"></div>
+    <button class="secondary" id="addFriendBtn">添加好友</button>
+    <label for="notifyEmailInput" style="margin-top:var(--s4)">通知邮箱</label>
+    <input id="notifyEmailInput" type="email" autocomplete="email" placeholder="邮箱地址">
+    <div class="note">好友发来消息而你不在线时，发送提醒邮件。开启前需验证邮箱。邮件可能被归入垃圾邮件，请注意查收。</div>
+    <div id="notifyMsg" style="font-size:13px;min-height:16px;margin-bottom:var(--s2)"></div>
+    <button class="secondary" id="notifySendBtn">发送验证码</button>
+    <div id="notifyVerifyRow" style="display:none">
+      <input id="notifyCodeInput" inputmode="numeric" autocomplete="one-time-code" placeholder="输入 6 位验证码" style="margin-top:var(--s2)">
+      <button class="secondary" id="notifyVerifyBtn" style="margin-top:var(--s2)">确认开启</button>
+    </div>
+    <div id="notifyOnRow" style="display:none">
+      <div class="note" id="notifyOnText"></div>
+      <button class="secondary" id="notifyOffBtn">关闭提醒</button>
+    </div>
+    </div>
+    <button class="secondary" id="logoutBtn" style="margin-top:var(--s4)">退出登录</button>
+    <div class="acctOnly">
+    <button class="secondary" id="delAcctBtn" style="margin-top:var(--s2);color:var(--danger)">注销账号</button>
+    <div class="note">注销后账号与好友列表会被删除，无法恢复。</div>
+    </div>
+    <div id="adminSection" style="display:none">
+      <label style="margin-top:var(--s4)">管理员</label>
+      <div id="adminStats" class="note"></div>
+      <div id="adminUsers"></div>
+      <button class="secondary" id="allOfflineBtn" style="color:var(--danger)">一键让所有人下线</button>
+      <label style="margin-top:var(--s3)">全站在线上限（人）</label>
+      <div style="display:flex;gap:12px">
+        <input id="capInput" type="number" min="2" max="2000" step="1" style="flex:1">
+        <button class="secondary" id="capSaveBtn" style="flex:none;width:auto;padding-left:16px;padding-right:16px">保存</button>
+      </div>
+      <div class="note">所有房间合计在线人数上限，2–2000。当前 <span id="capNow">—</span> 人。</div>
+      <label style="margin-top:var(--s4)">全站通知</label>
+      <textarea id="noticeInput" rows="3" maxlength="200" placeholder="输入通知内容"></textarea>
+      <div style="display:flex;gap:12px">
+        <button class="secondary" id="noticeSaveBtn" style="flex:1">发布</button>
+        <button class="secondary" id="noticeClearBtn" style="flex:1">清除</button>
+      </div>
+      <div class="note">显示在首页与聊天页顶部，发布后立即生效。</div>
+      <button class="secondary" id="nukeBtn" style="color:var(--danger)">删除整个网站</button>
+    </div>
+  </div></div>
+
+  <div class="modal" id="nukeView"><div class="sheet">
+    <div class="modalhead"><span class="modalback" id="nukeBack">返回</span><span class="modaltitle">删除网站</span><span class="modalsp"></span></div>
+    <div id="nukeBody"></div>
+  </div></div>
+
+  <div class="modal" id="friendsView"><div class="sheet">
+    <button class="secondary" id="friendsBackBtn" style="width:auto;margin-bottom:var(--s3)">返回</button>
+    <label>好友</label>
+    <div id="friendList"></div>
+  </div></div>
+
+  <div class="modal" id="inboxView"><div class="sheet">
+    <button class="secondary" id="inboxBackBtn" style="width:auto;margin-bottom:var(--s3)">返回</button>
+    <label>好友申请</label>
+    <div id="inboxList"></div>
+  </div></div>
+
+  <div id="chat">
+    <div id="chatNoticeBar" class="noticebar" style="display:none"></div>
+    <div class="chatbar">
+      <button id="backBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+        返回
+      </button>
+      <div class="chatmeta">
+        <div class="status" id="status">连接中</div>
+        <div class="fp" id="fp"></div>
+        <button id="reconnectBtn">重新连接</button>
+        <button id="lockBtn">锁定房间</button>
+        <button id="codesBtn">成员</button>
+      </div>
+      <button id="purgeBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+        <span>删除记录</span>
+      </button>
+    </div>
+    <div id="inviteRow">
+      <button id="shareBtn">复制邀请链接</button>
+    </div>
+    <div id="msgs"></div>
+    <div class="inputrow">
+      <button id="plusBtn" aria-label="更多功能">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+      </button>
+      <input id="text" placeholder="等待对方加入" autocomplete="off" disabled>
+      <button id="sendBtn" disabled aria-label="发送">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+      </button>
+    </div>
+    <div id="plusMenu">
+      <button data-act="camera">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M9 7l1.5-2.5h3L15 7"/></svg>
+        <span>拍照</span>
+      </button>
+      <button data-act="album">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M3 17l6-5 4 3 5-4 3 2"/></svg>
+        <span>相册</span>
+      </button>
+      <button data-act="file">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>文件</span>
+      </button>
+    </div>
+    <input type="file" id="camInput" accept="image/*" capture="environment" hidden>
+    <input type="file" id="albumInput" accept="image/*" multiple hidden>
+    <input type="file" id="fileInput" multiple hidden>
+  </div>
+</div>
+
+<script>
+// Pure-JS fallback for the subset of crypto.subtle this page uses, for
+// non-secure contexts (plain http on a raw IP) where browsers withhold
+// WebCrypto. Byte-identical outputs to WebCrypto: SHA-256, HMAC,
+// HKDF-SHA256, PBKDF2-SHA256, ECDH P-256, AES-256-GCM (ct||tag layout).
+// When crypto.subtle exists it is used untouched.
+const SUBTLE = (() => {
+  if (typeof crypto !== 'undefined' && crypto.subtle) return crypto.subtle;
+
+  const u8 = x => x instanceof Uint8Array ? x : new Uint8Array(x);
+  const cat = (...arrs) => {
+    let n = 0; for (const a of arrs) n += a.length;
+    const out = new Uint8Array(n); let o = 0;
+    for (const a of arrs) { out.set(a, o); o += a.length; }
+    return out;
+  };
+  const b64urlEnc = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const b64urlDec = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const bytesToInt = bytes => { let v = 0n; for (const b of bytes) v = (v << 8n) | BigInt(b); return v; };
+  const intToBytes = (v, len) => {
+    const out = new Uint8Array(len);
+    for (let i = len - 1; i >= 0; i--) { out[i] = Number(v & 0xffn); v >>= 8n; }
+    return out;
+  };
+
+  // ---------- SHA-256 ----------
+  const K256 = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2]);
+  const H256_INIT = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+  const W256 = new Uint32Array(64);
+  function sha256Block(H, block, off) {
+    for (let i = 0; i < 16; i++)
+      W256[i] = (block[off + i * 4] << 24) | (block[off + i * 4 + 1] << 16) | (block[off + i * 4 + 2] << 8) | block[off + i * 4 + 3];
+    for (let i = 16; i < 64; i++) {
+      const x = W256[i - 15], y = W256[i - 2];
+      const s0 = ((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3);
+      const s1 = ((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10);
+      W256[i] = (W256[i - 16] + s0 + W256[i - 7] + s1) | 0;
+    }
+    let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for (let i = 0; i < 64; i++) {
+      const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + K256[i] + W256[i]) | 0;
+      const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+    H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+  }
+  // Hash of a message whose first prefixLen bytes (a multiple of 64) are
+  // already compressed into H, followed by tail.
+  function sha256Tail(H, prefixLen, tail) {
+    const total = prefixLen + tail.length;
+    let off = 0;
+    while (off + 64 <= tail.length) { sha256Block(H, tail, off); off += 64; }
+    const rem = tail.length - off;
+    const fin = new Uint8Array(rem < 56 ? 64 : 128);
+    fin.set(tail.subarray(off), 0);
+    fin[rem] = 0x80;
+    const bitLen = total * 8;
+    const dv = new DataView(fin.buffer);
+    dv.setUint32(fin.length - 4, bitLen >>> 0);
+    dv.setUint32(fin.length - 8, Math.floor(bitLen / 4294967296));
+    sha256Block(H, fin, 0);
+    if (fin.length === 128) sha256Block(H, fin, 64);
+    const out = new Uint8Array(32);
+    const od = new DataView(out.buffer);
+    for (let i = 0; i < 8; i++) od.setUint32(i * 4, H[i] >>> 0);
+    return out;
+  }
+  const sha256 = bytes => sha256Tail(new Uint32Array(H256_INIT), 0, u8(bytes));
+
+  // ---------- HMAC / HKDF / PBKDF2 (SHA-256) ----------
+  function hmacPre(key) {
+    let k = u8(key);
+    if (k.length > 64) k = sha256(k);
+    const ipad = new Uint8Array(64).fill(0x36), opad = new Uint8Array(64).fill(0x5c);
+    for (let i = 0; i < k.length; i++) { ipad[i] ^= k[i]; opad[i] ^= k[i]; }
+    const iH = new Uint32Array(H256_INIT); sha256Block(iH, ipad, 0);
+    const oH = new Uint32Array(H256_INIT); sha256Block(oH, opad, 0);
+    return { iH, oH };
+  }
+  function hmacWith(pre, data) {
+    const inner = sha256Tail(new Uint32Array(pre.iH), 64, u8(data));
+    return sha256Tail(new Uint32Array(pre.oH), 64, inner);
+  }
+  const hmac = (key, data) => hmacWith(hmacPre(key), data);
+  function hkdf(ikm, salt, info, len) {
+    const prk = hmac(salt.length ? salt : new Uint8Array(32), ikm);
+    const pre = hmacPre(prk);
+    const out = new Uint8Array(len);
+    let t = new Uint8Array(0), pos = 0, ctr = 1;
+    while (pos < len) {
+      t = hmacWith(pre, cat(t, info, new Uint8Array([ctr++])));
+      out.set(t.subarray(0, Math.min(32, len - pos)), pos);
+      pos += 32;
+    }
+    return out;
+  }
+  function pbkdf2(pass, salt, iterations, len) {
+    const pre = hmacPre(pass);
+    const out = new Uint8Array(len);
+    let pos = 0, block = 1;
+    while (pos < len) {
+      const int = new Uint8Array(4);
+      new DataView(int.buffer).setUint32(0, block++);
+      let u = hmacWith(pre, cat(salt, int));
+      const t = new Uint8Array(u);
+      for (let i = 1; i < iterations; i++) {
+        u = hmacWith(pre, u);
+        for (let j = 0; j < 32; j++) t[j] ^= u[j];
+      }
+      out.set(t.subarray(0, Math.min(32, len - pos)), pos);
+      pos += 32;
+    }
+    return out;
+  }
+
+  // ---------- AES (encrypt direction only; GCM needs nothing else) ----------
+  const AES_SBOX = (() => {
+    const exp = new Uint8Array(512), log = new Uint8Array(256);
+    let x = 1;
+    for (let i = 0; i < 255; i++) {
+      exp[i] = x; log[x] = i;
+      x ^= ((x << 1) & 0xff) ^ (x & 0x80 ? 0x1b : 0);
+    }
+    for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
+    const rotl = (v, n) => ((v << n) | (v >>> (8 - n))) & 0xff;
+    const s = new Uint8Array(256);
+    for (let i = 0; i < 256; i++) {
+      const inv = i === 0 ? 0 : exp[255 - log[i]];
+      s[i] = (inv ^ rotl(inv, 1) ^ rotl(inv, 2) ^ rotl(inv, 3) ^ rotl(inv, 4) ^ 0x63) & 0xff;
+    }
+    return s;
+  })();
+  function aesExpandKey(key) {
+    const w = new Uint8Array(240);
+    w.set(key, 0);
+    let rcon = 1;
+    for (let i = 8; i < 60; i++) {
+      let t0 = w[(i - 1) * 4], t1 = w[(i - 1) * 4 + 1], t2 = w[(i - 1) * 4 + 2], t3 = w[(i - 1) * 4 + 3];
+      if (i % 8 === 0) {
+        const tt = t0;
+        t0 = AES_SBOX[t1] ^ rcon; t1 = AES_SBOX[t2]; t2 = AES_SBOX[t3]; t3 = AES_SBOX[tt];
+        rcon = ((rcon << 1) & 0xff) ^ (rcon & 0x80 ? 0x1b : 0);
+      } else if (i % 8 === 4) {
+        t0 = AES_SBOX[t0]; t1 = AES_SBOX[t1]; t2 = AES_SBOX[t2]; t3 = AES_SBOX[t3];
+      }
+      w[i * 4] = w[(i - 8) * 4] ^ t0;
+      w[i * 4 + 1] = w[(i - 8) * 4 + 1] ^ t1;
+      w[i * 4 + 2] = w[(i - 8) * 4 + 2] ^ t2;
+      w[i * 4 + 3] = w[(i - 8) * 4 + 3] ^ t3;
+    }
+    return w;
+  }
+  function aesEncryptBlock(w, input) {
+    const s = new Uint8Array(16);
+    for (let i = 0; i < 16; i++) s[i] = input[i] ^ w[i];
+    const xtime = v => ((v << 1) & 0xff) ^ (v & 0x80 ? 0x1b : 0);
+    for (let round = 1; round <= 14; round++) {
+      for (let i = 0; i < 16; i++) s[i] = AES_SBOX[s[i]];
+      const t = new Uint8Array(16);
+      for (let col = 0; col < 4; col++)
+        for (let row = 0; row < 4; row++)
+          t[col * 4 + row] = s[((col + row) % 4) * 4 + row];
+      s.set(t);
+      if (round < 14) {
+        for (let c = 0; c < 4; c++) {
+          const a0 = s[c * 4], a1 = s[c * 4 + 1], a2 = s[c * 4 + 2], a3 = s[c * 4 + 3];
+          const m0 = xtime(a0), m1 = xtime(a1), m2 = xtime(a2), m3 = xtime(a3);
+          s[c * 4] = m0 ^ (m1 ^ a1) ^ a2 ^ a3;
+          s[c * 4 + 1] = a0 ^ m1 ^ (m2 ^ a2) ^ a3;
+          s[c * 4 + 2] = a0 ^ a1 ^ m2 ^ (m3 ^ a3);
+          s[c * 4 + 3] = (m0 ^ a0) ^ a1 ^ a2 ^ m3;
+        }
+      }
+      for (let i = 0; i < 16; i++) s[i] ^= w[round * 16 + i];
+    }
+    return s;
+  }
+
+  // ---------- AES-256-GCM ----------
+  const GCM_R = 0xe1000000000000000000000000000000n;
+  function gfMul(x, y) {
+    let z = 0n, v = y;
+    for (let i = 0; i < 128; i++) {
+      if ((x >> BigInt(127 - i)) & 1n) z ^= v;
+      v = (v & 1n) ? (v >> 1n) ^ GCM_R : (v >> 1n);
+    }
+    return z;
+  }
+  function ghash(hInt, data) {
+    let y = 0n;
+    for (let off = 0; off < data.length; off += 16) {
+      const block = new Uint8Array(16);
+      block.set(data.subarray(off, off + 16));
+      y = gfMul(y ^ bytesToInt(block), hInt);
+    }
+    return y;
+  }
+  function aesGcmCrypt(keyBytes, iv, data, encrypting, expectedTag) {
+    const w = aesExpandKey(keyBytes);
+    const H = bytesToInt(aesEncryptBlock(w, new Uint8Array(16)));
+    const J0 = new Uint8Array(16);
+    J0.set(iv, 0);
+    J0[15] = 1;
+    const out = new Uint8Array(data.length);
+    const ctr = new Uint8Array(J0);
+    for (let off = 0; off < data.length; off += 16) {
+      const c = new DataView(ctr.buffer);
+      c.setUint32(12, (c.getUint32(12) + 1) >>> 0);
+      const ks = aesEncryptBlock(w, ctr);
+      const n = Math.min(16, data.length - off);
+      for (let i = 0; i < n; i++) out[off + i] = data[off + i] ^ ks[i];
+    }
+    const lenBlock = new Uint8Array(16);
+    new DataView(lenBlock.buffer).setBigUint64(8, BigInt(data.length) * 8n);
+    const ctForHash = encrypting ? out : data;
+    const paddedCt = new Uint8Array(Math.ceil(ctForHash.length / 16) * 16);
+    paddedCt.set(ctForHash);
+    const s = ghash(H, cat(paddedCt, lenBlock));
+    const tag = intToBytes(s ^ bytesToInt(aesEncryptBlock(w, J0)), 16);
+    if (encrypting) return { out, tag };
+    for (let i = 0; i < 16; i++)
+      if (tag[i] !== expectedTag[i]) throw new Error('AES-GCM tag mismatch');
+    return { out };
+  }
+
+  // ---------- EC P-256 (Jacobian coordinates) ----------
+  const P = 0xffffffff00000001000000000000000000000000ffffffffffffffffffffffffn;
+  const B_COEF = 0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604bn;
+  const GX = 0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296n;
+  const GY = 0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5n;
+  const N_ORDER = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;
+  const mod = v => { const r = v % P; return r < 0n ? r + P : r; };
+  function modPow(base, exp) {
+    let r = 1n, b = mod(base);
+    while (exp > 0n) {
+      if (exp & 1n) r = mod(r * b);
+      b = mod(b * b);
+      exp >>= 1n;
+    }
+    return r;
+  }
+  const INF = [0n, 1n, 0n];
+  function ptDouble([x, y, z]) {
+    if (z === 0n || y === 0n) return INF;
+    const delta = mod(z * z);
+    const gamma = mod(y * y);
+    const beta = mod(x * gamma);
+    const alpha = mod(3n * mod(x - delta) * mod(x + delta));
+    const x3 = mod(alpha * alpha - 8n * beta);
+    const z3 = mod(mod(y + z) * mod(y + z) - gamma - delta);
+    const y3 = mod(alpha * mod(4n * beta - x3) - 8n * gamma * gamma);
+    return [x3, y3, z3];
+  }
+  function ptAdd([x1, y1, z1], [x2, y2, z2]) {
+    if (z1 === 0n) return [x2, y2, z2];
+    if (z2 === 0n) return [x1, y1, z1];
+    const z1z1 = mod(z1 * z1), z2z2 = mod(z2 * z2);
+    const u1 = mod(x1 * z2z2), u2 = mod(x2 * z1z1);
+    const s1 = mod(y1 * z2 * z2z2), s2 = mod(y2 * z1 * z1z1);
+    if (u1 === u2) {
+      if (s1 !== s2) return INF;
+      return ptDouble([x1, y1, z1]);
+    }
+    const h = mod(u2 - u1), r = mod(s2 - s1);
+    const h2 = mod(h * h), h3 = mod(h * h2);
+    const x3 = mod(r * r - h3 - 2n * u1 * h2);
+    const y3 = mod(r * mod(u1 * h2 - x3) - s1 * h3);
+    const z3 = mod(h * z1 * z2);
+    return [x3, y3, z3];
+  }
+  function ptMul(k, pt) {
+    // MSB-first double-and-add; ptDouble(INF) is INF and ptAdd(INF, pt)
+    // is pt, so no special-casing is needed.
+    let acc = INF;
+    for (const ch of k.toString(2)) {
+      acc = ptDouble(acc);
+      if (ch === '1') acc = ptAdd(acc, pt);
+    }
+    return acc;
+  }
+  function toAffine([x, y, z]) {
+    if (z === 0n) return null;
+    const zi = modPow(z, P - 2n);
+    const zi2 = mod(zi * zi);
+    return [mod(x * zi2), mod(y * zi2 * zi)];
+  }
+  function onCurve(x, y) {
+    return mod(y * y) === mod(mod(x * x) * x - 3n * x + B_COEF);
+  }
+
+  // ---------- Key objects + subtle-shaped API ----------
+  const ecPub = (x, y) => ({ __fb: 1, kind: 'ecpub', x, y });
+  const ecPriv = (d, x, y) => ({ __fb: 1, kind: 'ecpriv', d, x, y });
+  const rawKey = (alg, bytes) => ({ __fb: 1, kind: 'raw', alg, bytes });
+  const aesKeyObj = bytes => ({ __fb: 1, kind: 'aes', bytes });
+
+  async function digest(_alg, data) { return sha256(u8(data)).buffer; }
+
+  async function generateKey() {
+    let d;
+    do {
+      const b = new Uint8Array(32);
+      crypto.getRandomValues(b);
+      d = bytesToInt(b);
+    } while (d === 0n || d >= N_ORDER);
+    const [x, y] = toAffine(ptMul(d, [GX, GY, 1n]));
+    return { publicKey: ecPub(x, y), privateKey: ecPriv(d, x, y) };
+  }
+
+  async function exportKey(format, key) {
+    if (format === 'raw') return cat(new Uint8Array([4]), intToBytes(key.x, 32), intToBytes(key.y, 32)).buffer;
+    if (format === 'jwk') {
+      const jwk = {
+        kty: 'EC', crv: 'P-256',
+        x: b64urlEnc(intToBytes(key.x, 32)),
+        y: b64urlEnc(intToBytes(key.y, 32)),
+        key_ops: key.kind === 'ecpriv' ? ['deriveBits'] : [],
+        ext: true
+      };
+      if (key.kind === 'ecpriv') jwk.d = b64urlEnc(intToBytes(key.d, 32));
+      return jwk;
+    }
+    throw new Error('unsupported export format');
+  }
+
+  async function importKey(format, data, alg) {
+    const name = typeof alg === 'string' ? alg : alg && alg.name;
+    if (name === 'HKDF' || name === 'PBKDF2') return rawKey(name, u8(data));
+    if (format === 'raw') {
+      const b = u8(data);
+      if (b.length !== 65 || b[0] !== 4) throw new Error('bad raw EC point');
+      const x = bytesToInt(b.subarray(1, 33)), y = bytesToInt(b.subarray(33, 65));
+      if (x >= P || y >= P || !onCurve(x, y)) throw new Error('EC point not on curve');
+      return ecPub(x, y);
+    }
+    if (format === 'jwk') {
+      const x = bytesToInt(b64urlDec(data.x)), y = bytesToInt(b64urlDec(data.y));
+      if (data.d) {
+        const d = bytesToInt(b64urlDec(data.d));
+        const aff = toAffine(ptMul(d, [GX, GY, 1n]));
+        return ecPriv(d, aff[0], aff[1]);
+      }
+      if (!onCurve(x, y)) throw new Error('EC point not on curve');
+      return ecPub(x, y);
+    }
+    throw new Error('unsupported import format');
+  }
+
+  async function deriveBits(alg, priv, length) {
+    const peer = alg.public;
+    const aff = toAffine(ptMul(priv.d, [peer.x, peer.y, 1n]));
+    if (!aff) throw new Error('ECDH failed');
+    return intToBytes(aff[0], length / 8).buffer;
+  }
+
+  async function deriveKey(alg, base, _derivedAlg) {
+    if (alg.name === 'HKDF') return aesKeyObj(hkdf(base.bytes, u8(alg.salt), u8(alg.info), 32));
+    if (alg.name === 'PBKDF2') return aesKeyObj(pbkdf2(base.bytes, u8(alg.salt), alg.iterations, 32));
+    throw new Error('unsupported deriveKey algorithm');
+  }
+
+  async function encrypt(alg, key, data) {
+    const { out, tag } = aesGcmCrypt(key.bytes, u8(alg.iv), u8(data), true);
+    return cat(out, tag).buffer;
+  }
+  async function decrypt(alg, key, data) {
+    const b = u8(data);
+    const { out } = aesGcmCrypt(key.bytes, u8(alg.iv), b.subarray(0, b.length - 16), false, b.subarray(b.length - 16));
+    return out.buffer;
+  }
+
+  return { digest, generateKey, exportKey, importKey, deriveBits, deriveKey, encrypt, decrypt };
+})();
+
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const enc = new TextEncoder(), dec = new TextDecoder();
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const hexOf = buf => [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
+const SESSION_TTL_MS = 168 * 3600 * 1000;
+const LS_KEY = 'secret-room-session-v1';
+// Identity is per-browser, not per-tab: the keypair and member id live in
+// localStorage (see ensureIdentity), so every tab of this browser is the
+// SAME member. The server keeps one live connection per member id — a
+// second tab replaces the first instead of becoming another "person".
+
+let myKeyPair = null, myPubB64 = null, expectedCreatorFp = null, isCreator = false;
+// Group chat: one ECDH session per other member (pairwise keys).
+const sessions = new Map(); // peerId -> { pubB64, key, code }
+const sentMsgs = new Map(); // mid -> { el, total, reads:Set }
+let creatorId = null, resumePeers = [];
+let pendingFriendPeer = null; // friend pair room: {room, id, pubB64} of the friend, from their account public key
+let creatorWarnEl = null;
+let ownerId = null; // room owner's member id (from the server's peers frame)
+const nickById = new Map(); // member id -> nickname, learned from their messages
+let entered = false; // chat page shown (only after the server accepts the join)
+let refused = false; // server refused this join (full/locked/replaced): stop, go back home
+let enterBusy = false; // a join/create is in flight: ignore further taps (double-tap protection)
+let roomSize = null; // member cap once known: creator choice, invite link, or server peers frame
+let roomLocked = false, lastPeers = 0;
+function renderStatus() {
+  if (localMode) return;
+  $('status').textContent = '已连接 · 房间 ' + roomName +
+    (lastPeers ? ' · 共 ' + lastPeers + ' 人' : ' · 等待对方加入') +
+    (roomLocked ? ' · 已锁定' : '');
+}
+let memberOrder = [], seenOrder = [];
+// Fallback display name for members who left their nickname empty:
+// numbered by room entry order (first member = 用户1, and so on).
+function labelFor(id) {
+  const list = memberOrder.length ? memberOrder : seenOrder;
+  if (!list.includes(id)) list.push(id);
+  return '用户' + (list.indexOf(id) + 1);
+}
+let ws = null, bc = null, nick = '', roomName = '', currentInviteLink = '';
+let wsAttempts = 0, wsConnected = false, localMode = false;
+let myId = '';
+const seenIvs = new Set();
+const msgEls = new Map();
+const pendingReadIvs = new Set();
+let pendingReads = new Set();
+// Read receipts are sent only while this page is in the foreground.
+// Receipts for messages received in the background are held and sent
+// when the page becomes visible again.
+function queueOrSendRead(id) {
+  if (!id) return;
+  if (document.visibilityState === 'visible') broadcast({ type: 'read', mid: id, from: myId });
+  else pendingReadIvs.add(id);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  for (const id of pendingReadIvs) broadcast({ type: 'read', mid: id, from: myId });
+  pendingReadIvs.clear();
+});
+let pendingHistory = [];
+async function sha256Hex(text) { return hexOf(await SUBTLE.digest('SHA-256', enc.encode(text))); }
+async function fingerprintOf(pubB64) { return sha256Hex(pubB64); }
+
+async function genKeys() {
+  const kp = await SUBTLE.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const raw = await SUBTLE.exportKey('raw', kp.publicKey);
+  return { kp, pubB64: b64(raw) };
+}
+
+// The browser's long-term identity: one keypair + member id per browser,
+// stored in localStorage. Every tab and every room uses the same identity,
+// so a person stays one member with one stable safety code per partner.
+const ID_KEY = 'secret-room-id-v1';
+async function ensureIdentity() {
+  if (myKeyPair) return;
+  try {
+    const s = JSON.parse(localStorage.getItem(ID_KEY) || 'null');
+    if (s && s.privJwk && s.myId) {
+      myId = s.myId; myPubB64 = s.myPubB64;
+      myKeyPair = {
+        privateKey: await SUBTLE.importKey('jwk', s.privJwk, { name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']),
+        publicKey: await SUBTLE.importKey('jwk', s.pubJwk, { name: 'ECDH', namedCurve: 'P-256' }, true, [])
+      };
+      return;
+    }
+  } catch {}
+  const g = await genKeys();
+  myKeyPair = g.kp; myPubB64 = g.pubB64;
+  myId = hexOf(crypto.getRandomValues(new Uint8Array(4)));
+  try {
+    localStorage.setItem(ID_KEY, JSON.stringify({
+      myId, myPubB64,
+      privJwk: await SUBTLE.exportKey('jwk', myKeyPair.privateKey),
+      pubJwk: await SUBTLE.exportKey('jwk', myKeyPair.publicKey)
+    }));
+  } catch {}
+}
+
+// Persist the session (room, identity keys, peer public key) on THIS device
+// only, for up to 168h, so reopening the page can resume and decrypt the
+// ciphertext the server retained. Cleared by 删除记录 or on expiry.
+async function saveSession() {
+  if (!myKeyPair) return;
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      room: roomName, nick, myId, isCreator, expectedCreatorFp,
+      size: roomSize, peers: [...sessions.entries()].map(([id, s]) => ({ id, pubB64: s.pubB64 })),
+      ts: Date.now()
+    }));
+  } catch {}
+}
+function loadSession() {
+  try {
+    const s = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+    if (!s || Date.now() - s.ts > SESSION_TTL_MS) { localStorage.removeItem(LS_KEY); return null; }
+    return s;
+  } catch { return null; }
+}
+
+function renderCodes() {
+  // Member panel (hidden until the 成员 button is tapped): only members
+  // the server says are in the room right now. Codes for people who left
+  // are kept for decrypting history but never displayed. The room owner
+  // additionally gets a kick button per member.
+  const box = $('fp');
+  box.innerHTML = '';
+  const inRoom = memberOrder.length ? memberOrder : [...sessions.keys()];
+  for (const [id, s] of sessions.entries()) {
+    if (!inRoom.includes(id)) continue;
+    const line = document.createElement('div');
+    const span = document.createElement('span');
+    span.textContent = (nickById.get(id) || labelFor(id)) + ' · 安全码 ' + s.code +
+      (id === creatorId ? ' · 邀请人' : '') + (id === ownerId ? ' · 房主' : '');
+    line.appendChild(span);
+    if (ownerId && ownerId === myId) {
+      const b = document.createElement('button');
+      b.className = 'kickBtn';
+      b.textContent = '踢出';
+      b.onclick = () => kickMember(id);
+      line.appendChild(b);
+    }
+    box.appendChild(line);
+  }
+}
+function kickMember(id) {
+  const name = nickById.get(id) || labelFor(id);
+  if (!confirm('将 ' + name + ' 踢出房间？该成员将无法再次进入。')) return;
+  if (!confirm('再次确认：踢出 ' + name + '？')) return;
+  broadcast({ type: 'kick', target: id });
+}
+function showCreatorWarn() {
+  if (creatorWarnEl) return;
+  const d = document.createElement('div');
+  d.className = 'warn';
+  d.textContent = '提示：邀请人身份尚未验证。';
+  $('msgs').appendChild(d);
+  creatorWarnEl = d;
+}
+
+async function establishSession(peerId, peerPubB64Value) {
+  // If we arrived via an invite link, the member whose public key matches
+  // the fingerprint baked into the link is verified as the inviter.
+  if (expectedCreatorFp && !creatorId) {
+    const fp = await fingerprintOf(peerPubB64Value);
+    if (fp === expectedCreatorFp) creatorId = peerId;
+  }
+  const peerKey = await SUBTLE.importKey('raw', unb64(peerPubB64Value), { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const ecdhBits = await SUBTLE.deriveBits({ name: 'ECDH', public: peerKey }, myKeyPair.privateKey, 256);
+  const hkdfBase = await SUBTLE.importKey('raw', ecdhBits, 'HKDF', false, ['deriveKey']);
+  const roomSalt = await SUBTLE.digest('SHA-256', enc.encode('secret-room:' + roomName));
+  const key = await SUBTLE.deriveKey(
+    { name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(roomSalt), info: enc.encode('secret-room-v3') },
+    hkdfBase, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  const pair = [myPubB64, peerPubB64Value].sort().join('|');
+  const digest = await SUBTLE.digest('SHA-256', enc.encode(pair));
+  const code = [...new Uint8Array(digest).slice(0, 6)].map(x => x.toString(16).padStart(2, '0')).join('-');
+  const first = sessions.size === 0;
+  sessions.set(peerId, { pubB64: peerPubB64Value, key, code });
+  renderCodes();
+  if (expectedCreatorFp && !creatorId) showCreatorWarn();
+  if (creatorId && creatorWarnEl) { creatorWarnEl.remove(); creatorWarnEl = null; }
+  if (first) {
+    $('text').disabled = false; $('sendBtn').disabled = false;
+    $('text').placeholder = '输入消息';
+    sys('加密会话已建立。会话密钥由双方设备协商生成，不经网络传输。');
+  }
+  saveSession();
+  flushHistory();
+}
+
+async function encryptText(key, obj) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await SUBTLE.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(obj)));
+  return { iv: b64(iv), ct: b64(ct) };
+}
+async function decryptText(key, ivB64, ctB64) {
+  const pt = await SUBTLE.decrypt({ name: 'AES-GCM', iv: unb64(ivB64) }, key, unb64(ctB64));
+  return JSON.parse(dec.decode(pt));
+}
+
+function addMsg(text, cls, who, iv) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + cls;
+  if (who && cls === 'peer') {
+    const w = document.createElement('div');
+    w.className = 'who';
+    w.textContent = who;
+    d.appendChild(w);
+  }
+  const body = document.createElement('div');
+  body.textContent = text;
+  d.appendChild(body);
+  if (cls === 'me' && iv) {
+    const t = document.createElement('div');
+    t.className = 'readtag';
+    d.appendChild(t);
+    msgEls.set(iv, t);
+  }
+  $('msgs').appendChild(d);
+  $('msgs').scrollTop = 1e9;
+}
+function sys(text) { const d = document.createElement('div'); d.className = 'sys'; d.textContent = text; $('msgs').appendChild(d); }
+function broadcast(frame) {
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify(frame));
+  if (bc) bc.postMessage(frame);
+}
+
+async function flushHistory() {
+  if (!pendingHistory.length || !sessions.size) return;
+  const items = pendingHistory; pendingHistory = [];
+  let shown = 0;
+  for (const it of items) {
+    if (seenIvs.has(it.iv)) continue;
+    const otherId = it.from === myId ? it.to : it.from;
+    const sess = sessions.get(otherId);
+    if (!sess) { pendingHistory.push(it); continue; }
+    seenIvs.add(it.iv);
+    try {
+      const m = await decryptText(sess.key, it.iv, it.ct);
+      if (m.file) continue; // file payloads are never replayed from storage
+      if (m.nick && it.from !== myId) { nickById.set(it.from, m.nick); renderCodes(); }
+      if (!shown) sys('以下为服务器暂存记录（168 小时内）。');
+      const mine = it.from === myId;
+      addMsg(m.text, mine ? 'me' : 'peer', mine ? null : (m.nick || labelFor(it.from)), mine ? it.mid : null);
+      if (mine && it.mid && pendingReads.has(it.mid)) { const t = msgEls.get(it.mid); if (t) t.textContent = '已读'; }
+      if (!mine) queueOrSendRead(it.mid || it.iv);
+      shown++;
+    } catch {}
+  }
+}
+
+// The server refused this join (or another tab took over this identity):
+// leave the room view entirely instead of lingering in a dead room.
+function exitRoom(msg, clearSaved) {
+  refused = true;
+  entered = false;
+  enterBusy = false;
+  try { if (ws) ws.close(); } catch {}
+  try { if (bc) bc.close(); } catch {}
+  if (clearSaved) { try { localStorage.removeItem(LS_KEY); } catch {} }
+  $('chat').style.display = 'none';
+  $('joinCard').style.display = 'block';
+  document.querySelector('.howto').style.display = 'block';
+  $('topbar').style.display = 'flex';
+  $('authView').style.display = 'none';
+  $('settingsView').style.display = 'none';
+  $('friendsView').style.display = 'none';
+  $('inboxView').style.display = 'none';
+  const n = $('homeNotice');
+  n.style.color = 'var(--danger)';
+  n.textContent = msg;
+  n.style.display = 'block';
+}
+// The chat page is shown only once the server has accepted the join
+// (first peers frame) — a refusal therefore never flashes the chat page.
+function showChat() {
+  if (entered) return;
+  entered = true;
+  $('joinCard').style.display = 'none';
+  document.querySelector('.howto').style.display = 'none';
+  $('topbar').style.display = 'none';
+  $('authView').style.display = 'none';
+  $('settingsView').style.display = 'none';
+  $('friendsView').style.display = 'none';
+  $('inboxView').style.display = 'none';
+  $('chat').style.display = 'flex';
+  if (isCreator && currentInviteLink) $('inviteRow').style.display = 'flex';
+  sys('已进入房间。会话将在本机保留 168 小时。');
+  saveSession();
+}
+
+async function handleFrame(f) {
+  if (!f || f.from === myId) return;
+  if (f.type === 'room_full') { exitRoom('该房间已满，无法加入。'); return; }
+  if (f.type === 'kicked') { exitRoom('已被房主移出该房间。', true); return; }
+  if (f.type === 'replaced') { exitRoom('该房间已在另一个标签页打开，本页已退出。'); return; }
+  if (f.type === 'force_exit' || f.type === 'all_offline') { exitRoom('管理员已让所有人下线，暂时无法进入房间。'); return; }
+  if (f.type === 'notice') { setNotice(f.text || ''); return; }
+  if (f.type === 'history') { pendingHistory = f.items || []; pendingReads = new Set(f.reads || []); flushHistory(); return; }
+  if (f.type === 'purged') { clearRecords(false, true); return; }
+  if (f.type === 'purge_notice') { sys('对方已删除全部聊天记录。'); return; }
+  if (f.type === 'pubkey') {
+    const cur = sessions.get(f.from);
+    if (!cur || cur.pubB64 !== f.pub) {
+      await establishSession(f.from, f.pub);
+      broadcast({ type: 'pubkey', pub: myPubB64, from: myId });
+    }
+    return;
+  }
+  if (f.type === 'read') {
+    const entry = f.mid ? sentMsgs.get(f.mid) : null;
+    if (entry) {
+      entry.reads.add(f.from);
+      entry.el.textContent = entry.total > 1 ? '已读 ' + entry.reads.size + '/' + entry.total : '已读';
+    }
+    return;
+  }
+  if (f.type === 'msg') {
+    if (f.to && f.to !== myId) return;
+    if (seenIvs.has(f.iv)) return;
+    seenIvs.add(f.iv);
+    const sess = sessions.get(f.from);
+    if (!sess) return;
+    try {
+      const m = await decryptText(sess.key, f.iv, f.ct);
+      if (m.file) { handleFilePayload(m.file, f.from); return; }
+      if (m.nick) { nickById.set(f.from, m.nick); renderCodes(); }
+      addMsg(m.text, 'peer', m.nick || labelFor(f.from));
+      queueOrSendRead(f.mid || f.iv);
+    } catch { sys('收到一条无法解密的消息。'); }
+  }
+  if (f.type === 'peers') {
+    if (Array.isArray(f.members) && f.members.length) memberOrder = f.members;
+    lastPeers = f.n;
+    if (f.cap) roomSize = f.cap;
+    if (typeof f.locked === 'boolean' && f.locked !== roomLocked) {
+      roomLocked = f.locked;
+      $('lockBtn').textContent = roomLocked ? '解锁房间' : '锁定房间';
+    }
+    if (f.owner !== undefined) ownerId = f.owner;
+    renderCodes();
+    if (!entered && !localMode) showChat();
+    if (!localMode) renderStatus();
+  }
+  if (f.type === 'locked') { roomLocked = true; $('lockBtn').textContent = '解锁房间'; renderStatus(); sys('房间已锁定。'); return; }
+  if (f.type === 'unlocked') { roomLocked = false; $('lockBtn').textContent = '锁定房间'; renderStatus(); sys('房间已解锁。'); return; }
+  if (f.type === 'room_locked') { exitRoom('该房间已锁定，无法加入。'); return; }
+  if (f.type === 'server_full') { exitRoom('服务器同时在线人数已达上限（2500 人），请稍后再试。'); return; }
+}
+
+function clearRecords(notify, byPeer) {
+  if (notify) broadcast({ type: 'purge' });
+  $('msgs').innerHTML = '';
+  seenIvs.clear();
+  msgEls.clear();
+  sentMsgs.clear();
+  pendingHistory = [];
+  try { localStorage.removeItem(LS_KEY); } catch {}
+  sys(byPeer ? '对方已删除全部聊天记录。' : '聊天记录已删除：本机显示与服务器暂存的密文均已清除。');
+}
+
+$('backBtn').onclick = () => exitRoom();
+$('shareBtn').onclick = async () => {
+  if (!currentInviteLink) return;
+  try {
+    await navigator.clipboard.writeText(currentInviteLink);
+    $('shareBtn').textContent = '已复制';
+    setTimeout(() => { $('shareBtn').textContent = '复制邀请链接'; }, 1600);
+  } catch { window.prompt('复制邀请链接', currentInviteLink); }
+};
+
+$('lockBtn').onclick = () => {
+  if (localMode) return;
+  if (!roomLocked) {
+    if (!confirm('锁定后，新成员无法加入。确定锁定？')) return;
+    if (!confirm('再次确认：锁定房间？')) return;
+    broadcast({ type: 'lock' });
+  } else {
+    if (!confirm('解锁后，新成员可以加入。确定解锁？')) return;
+    broadcast({ type: 'unlock' });
+  }
+};
+
+$('codesBtn').onclick = () => {
+  const el = $('fp');
+  el.style.display = el.style.display === 'block' ? 'none' : 'block';
+};
+
+$('purgeBtn').onclick = () => {
+  if (!confirm('确定删除全部聊天记录？双方记录与服务器暂存密文将被清除。')) return;
+  if (!confirm('再次确认：删除后无法恢复。')) return;
+  clearRecords(true);
+};
+
+async function enterRoom() {
+  await ensureIdentity();
+  refused = false;
+  seenOrder = [myId]; memberOrder = [];
+
+  if (bc) { try { bc.close(); } catch {} }
+  bc = new BroadcastChannel('secret-room-demo:' + roomName);
+  bc.onmessage = e => handleFrame(e.data);
+
+  const connectWs = () => {
+    // Detach and close any previous socket first: a stale socket that
+    // later receives a server frame (e.g. 'replaced') must never be
+    // able to act on this page — that is how a single tab kicked itself.
+    if (ws) {
+      try { ws.onopen = ws.onmessage = ws.onerror = ws.onclose = null; ws.close(); } catch {}
+      ws = null;
+    }
+    try {
+      const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
+      ws = new WebSocket(proto + location.host);
+    } catch { scheduleRetry(); return; }
+    ws.onopen = async () => {
+      wsAttempts = 0; wsConnected = true; localMode = false;
+      $('reconnectBtn').style.display = 'none';
+      $('lockBtn').style.display = 'inline-flex';
+      $('codesBtn').style.display = 'inline-flex';
+      ws.send(JSON.stringify({ type: 'join', room: roomName, id: myId, size: roomSize || undefined, owner: isCreator || undefined }));
+      if (acct && acct.token && !acct.standalone) ws.send(JSON.stringify({ type: 'bind', token: acct.token }));
+      $('status').textContent = '已连接 · 房间 ' + roomName + ' · 等待对方加入';
+      broadcast({ type: 'pubkey', pub: myPubB64, from: myId });
+      // Resuming with known members: re-derive the pairwise session keys
+      // at once so retained history can be decrypted before they return.
+      for (const p of resumePeers) { if (!sessions.has(p.id)) await establishSession(p.id, p.pubB64); }
+      // Friend pair room: the friend's account public key is already known,
+      // so the pairwise session can be derived immediately — messages can
+      // be sent (and retained history decrypted) while the friend is offline.
+      if (pendingFriendPeer && pendingFriendPeer.room === roomName && !sessions.has(pendingFriendPeer.id)) {
+        await establishSession(pendingFriendPeer.id, pendingFriendPeer.pubB64);
+      }
+    };
+    ws.onmessage = e => handleFrame(JSON.parse(e.data));
+    ws.onerror = () => { try { ws.close(); } catch {} };
+    ws.onclose = () => {
+      if (refused) return;
+      const wasConnected = wsConnected;
+      wsConnected = false;
+      if (wasConnected) $('status').textContent = '连接断开，重连中…';
+      scheduleRetry();
+    };
+  };
+  const scheduleRetry = () => {
+    if (refused) return;
+    wsAttempts++;
+    if (wsAttempts > 5) {
+      // Only after repeated failures is local same-browser mode declared,
+      // and the label says the server is unreachable.
+      localMode = true;
+      $('status').textContent = '服务器未连接（本机模式） · 房间 ' + roomName + '';
+      $('reconnectBtn').style.display = 'inline-flex';
+      $('lockBtn').style.display = 'none';
+      $('codesBtn').style.display = 'inline-flex';
+      broadcast({ type: 'pubkey', pub: myPubB64, from: myId });
+      showChat();
+      return;
+    }
+    $('status').textContent = '连接服务器中…（重试 ' + wsAttempts + '/5）';
+    setTimeout(connectWs, 1000 * wsAttempts);
+  };
+  $('reconnectBtn').onclick = () => {
+    wsAttempts = 0; localMode = false;
+    $('reconnectBtn').style.display = 'none';
+    $('status').textContent = '连接服务器中…';
+    connectWs();
+  };
+  connectWs();
+
+  // Stay on the home card while connecting: the chat page appears only
+  // once the server accepts the join (first peers frame, see showChat).
+  entered = false;
+  const hn = $('homeNotice');
+  hn.style.color = 'var(--text-2)';
+  hn.textContent = '连接中…';
+  hn.style.display = 'block';
+}
+
+const sizeSel = $('roomSize');
+for (let n = 2; n <= 20; n++) {
+  const o = document.createElement('option');
+  o.value = String(n); o.textContent = n + ' 人';
+  sizeSel.appendChild(o);
+}
+sizeSel.value = '2';
+
+// ---------- Accounts & friends ----------
+// Optional layer over the guest identity. Registering creates a fresh
+// identity keypair; the private key is wrapped (PBKDF2 + AES-GCM) with
+// the password ON THIS DEVICE and only the wrapped blob is uploaded —
+// the server stores the password as a salted scrypt hash and can never
+// read the private key. Logging in on any device unwraps the same
+// identity, so the member id and safety codes follow the account.
+let acct = null; // {token, name}
+const ACCT_KEY = 'secret-room-account-v1';
+function authErr(msg) { $('authErr').textContent = msg || ''; }
+// Password policy: 6–20 chars, must contain an English letter; digits
+// and symbols allowed (no spaces).
+function passPolicyOk(p) {
+  return p.length >= 6 && p.length <= 20 && /[a-zA-Z]/.test(p) && /^[!-~]+$/.test(p);
+}
+const PASS_ERR = '密码需为 6–20 位，必须包含英文字母，可含数字或符号';
+async function api(path, method, body) {
+  const r = await fetch(path, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(acct ? { Authorization: 'Bearer ' + acct.token } : {}) },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && acct && path !== '/api/login') {
+    acct = null;
+    try { localStorage.removeItem(ACCT_KEY); } catch {}
+    updateAcctBtn();
+  }
+  return { status: r.status, ...j };
+}
+async function deriveWrapKey(pass, saltB64) {
+  const base = await SUBTLE.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return SUBTLE.deriveKey({ name: 'PBKDF2', salt: unb64(saltB64), iterations: 200000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function currentIdentityRecord() {
+  return {
+    privJwk: await SUBTLE.exportKey('jwk', myKeyPair.privateKey),
+    pubJwk: await SUBTLE.exportKey('jwk', myKeyPair.publicKey),
+    myId
+  };
+}
+async function wrapIdentity(pass) {
+  const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+  const key = await deriveWrapKey(pass, salt);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await SUBTLE.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(await currentIdentityRecord())));
+  return JSON.stringify({ salt, iv: b64(iv), ct: b64(ct) });
+}
+async function unwrapIdentity(pass, wrappedStr) {
+  const w = JSON.parse(wrappedStr);
+  const key = await deriveWrapKey(pass, w.salt);
+  const pt = await SUBTLE.decrypt({ name: 'AES-GCM', iv: unb64(w.iv) }, key, unb64(w.ct));
+  return JSON.parse(dec.decode(pt));
+}
+async function applyAccountIdentity(rec) {
+  myKeyPair = {
+    privateKey: await SUBTLE.importKey('jwk', rec.privJwk, { name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']),
+    publicKey: await SUBTLE.importKey('jwk', rec.pubJwk, { name: 'ECDH', namedCurve: 'P-256' }, true, [])
+  };
+  myPubB64 = b64(await SUBTLE.exportKey('raw', myKeyPair.publicKey));
+  myId = rec.myId;
+  try {
+    localStorage.setItem(ID_KEY, JSON.stringify({ myId, myPubB64, privJwk: rec.privJwk, pubJwk: rec.pubJwk }));
+    localStorage.removeItem(LS_KEY); // a saved room session belongs to the old identity
+  } catch {}
+}
+function updateAcctBtn() {
+  $('acctBtn').textContent = acct ? '设置' : '账号登录';
+  $('friendsBtn').style.display = acct && !acct.standalone ? 'inline-flex' : 'none';
+  $('inboxBtn').style.display = acct && !acct.standalone ? 'inline-flex' : 'none';
+  document.body.classList.toggle('standalone', !!(acct && acct.standalone));
+  if (acct && !acct.standalone) refreshInboxBadge();
+}
+function showHomeView() {
+  $('authView').style.display = 'none';
+  $('recoverView').style.display = 'none';
+  $('settingsView').style.display = 'none';
+  $('friendsView').style.display = 'none';
+  $('inboxView').style.display = 'none';
+  $('nukeView').style.display = 'none';
+  $('joinCard').style.display = 'block';
+}
+function showAuthView() {
+  $('settingsView').style.display = 'none';
+  $('friendsView').style.display = 'none';
+  $('inboxView').style.display = 'none';
+  $('recoverView').style.display = 'none';
+  $('authView').style.display = 'flex';
+  authErr('');
+}
+function showRecoverView() {
+  $('authView').style.display = 'none';
+  $('settingsView').style.display = 'none';
+  $('friendsView').style.display = 'none';
+  $('inboxView').style.display = 'none';
+  $('recoverView').style.display = 'flex';
+  $('recoverMsg').textContent = '';
+}
+async function showFriendsView() {
+  $('authView').style.display = 'none';
+  $('settingsView').style.display = 'none';
+  $('inboxView').style.display = 'none';
+  $('friendsView').style.display = 'flex';
+  await refreshFriends();
+}
+async function showInboxView() {
+  $('authView').style.display = 'none';
+  $('settingsView').style.display = 'none';
+  $('friendsView').style.display = 'none';
+  $('inboxView').style.display = 'flex';
+  await refreshInbox();
+}
+async function refreshInboxBadge() {
+  if (!acct) return;
+  const r = await api('/api/friend-requests', 'GET');
+  const n = r.status === 200 ? (r.requests || []).length : 0;
+  const b = $('inboxBadge');
+  b.textContent = n ? String(n) : '';
+  b.style.display = n ? 'inline-block' : 'none';
+}
+function renderInbox(list) {
+  const box = $('inboxList');
+  box.textContent = '';
+  if (!list.length) {
+    const d = document.createElement('div');
+    d.className = 'note';
+    d.textContent = '暂无好友申请';
+    box.appendChild(d);
+    return;
+  }
+  for (const q of list) {
+    const row = document.createElement('div');
+    row.className = 'friendrow';
+    const nm = document.createElement('span');
+    nm.className = 'fname';
+    nm.textContent = q.name;
+    const okB = document.createElement('button');
+    okB.textContent = '同意';
+    okB.onclick = async () => {
+      const r = await api('/api/friend-requests/accept', 'POST', { name: q.name });
+      if (r.status === 200) { refreshInbox(); refreshInboxBadge(); }
+    };
+    const noB = document.createElement('button');
+    noB.className = 'fdel';
+    noB.textContent = '拒绝';
+    noB.onclick = async () => {
+      const r = await api('/api/friend-requests/reject', 'POST', { name: q.name });
+      if (r.status === 200) { refreshInbox(); refreshInboxBadge(); }
+    };
+    row.appendChild(nm); row.appendChild(okB); row.appendChild(noB);
+    box.appendChild(row);
+  }
+}
+async function refreshInbox() {
+  if (!acct) return;
+  const r = await api('/api/friend-requests', 'GET');
+  if (r.status === 200) renderInbox(r.requests || []);
+}
+async function showSettingsView() {
+  $('authView').style.display = 'none';
+  $('settingsView').style.display = 'flex';
+  $('friendsView').style.display = 'none';
+  $('inboxView').style.display = 'none';
+  $('setAcctName').textContent = acct ? acct.name : '';
+  $('pwMsg').textContent = '';
+  $('oldPassInput').value = '';
+  $('newPassInput').value = '';
+  $('myFriendLink').textContent = acct ? location.origin + location.pathname + '#friend=' + acct.name : '';
+  $('adminSection').style.display = acct && acct.isAdmin ? 'block' : 'none';
+  if (acct && acct.isAdmin) refreshAdmin();
+  if (acct && !acct.standalone) {
+    const me = await api('/api/me', 'GET');
+    if (me.status === 200) acct.notifyEmail = me.notifyEmail || '';
+  }
+  refreshNotifyUI();
+  await refreshFriends();
+}
+function refreshNotifyUI() {
+  const on = !!(acct && acct.notifyEmail);
+  $('notifyOnRow').style.display = on ? 'block' : 'none';
+  $('notifyEmailInput').style.display = on ? 'none' : 'block';
+  $('notifySendBtn').style.display = on ? 'none' : 'block';
+  if (on) {
+    $('notifyOnText').textContent = '已开启，提醒发送至 ' + acct.notifyEmail;
+    $('notifyVerifyRow').style.display = 'none';
+  }
+}
+$('notifySendBtn').onclick = async () => {
+  const email = $('notifyEmailInput').value.trim();
+  $('notifyMsg').textContent = '';
+  const r = await api('/api/notify-email/request', 'POST', { email });
+  if (r.status === 200) {
+    $('notifyMsg').textContent = '验证码已发送至 ' + email + '，如未收到请检查垃圾邮件';
+    $('notifyVerifyRow').style.display = 'block';
+  } else $('notifyMsg').textContent = r.error || '发送失败';
+};
+$('notifyVerifyBtn').onclick = async () => {
+  const code = $('notifyCodeInput').value.trim();
+  const r = await api('/api/notify-email/verify', 'POST', { code });
+  if (r.status === 200) {
+    acct.notifyEmail = r.email;
+    try { localStorage.setItem(ACCT_KEY, JSON.stringify(acct)); } catch {}
+    $('notifyCodeInput').value = '';
+    $('notifyMsg').textContent = '已开启';
+    refreshNotifyUI();
+  } else $('notifyMsg').textContent = r.error || '验证失败';
+};
+$('notifyOffBtn').onclick = async () => {
+  await api('/api/notify-email/disable', 'POST', {});
+  acct.notifyEmail = '';
+  try { localStorage.setItem(ACCT_KEY, JSON.stringify(acct)); } catch {}
+  $('notifyMsg').textContent = '已关闭';
+  refreshNotifyUI();
+};
+$('acctBtn').onclick = () => { if (acct) showSettingsView(); else showAuthView(); };
+$('cryptoToggle').onclick = () => {
+  const d = $('cryptoDetail');
+  const open = d.style.display === 'none';
+  d.style.display = open ? 'block' : 'none';
+  $('cryptoToggle').textContent = open ? '收起详细说明' : '展开详细说明';
+};
+$('friendsBtn').onclick = () => { if (acct) showFriendsView(); };
+$('inboxBtn').onclick = () => { if (acct) showInboxView(); };
+$('inboxBackBtn').onclick = showHomeView;
+$('setFriendsBtn').onclick = () => showFriendsView();
+$('authBackBtn').onclick = showHomeView;
+$('setBackBtn').onclick = showHomeView;
+$('friendsBackBtn').onclick = showHomeView;
+$('nukeBack').onclick = showHomeView;
+for (const modalId of ['authView', 'recoverView', 'settingsView', 'friendsView', 'inboxView', 'nukeView']) {
+  $(modalId).addEventListener('click', e => { if (e.target === $(modalId)) showHomeView(); });
+}
+$('registerBtn').onclick = async () => {
+  const user = $('acctUser').value.trim();
+  const pass = $('acctPass').value;
+  if (!user || !pass) { authErr('请填写用户名和密码'); return; }
+  if (!passPolicyOk(pass)) { authErr(PASS_ERR); return; }
+  if ($('acctPass2').value !== pass) { authErr('两次输入的密码不一致'); return; }
+  if (!confirm('密码无法找回。确定注册？')) return;
+  $('registerBtn').disabled = true;
+  try {
+    const g = await genKeys();
+    myKeyPair = g.kp; myPubB64 = g.pubB64;
+    myId = (await fingerprintOf(myPubB64)).slice(0, 8);
+    const wrapped = await wrapIdentity(pass);
+    const r = await api('/api/register', 'POST', { user, pass, pub: myPubB64, wrapped });
+    if (r.status !== 200) { authErr(r.error || '注册失败'); return; }
+    acct = { token: r.token, name: r.name, isAdmin: !!r.isAdmin };
+    try { localStorage.setItem(ACCT_KEY, JSON.stringify(acct)); } catch {}
+    await applyAccountIdentity(await currentIdentityRecord());
+    updateAcctBtn();
+    showHomeView();
+    maybeAddPendingFriend();
+  } finally { $('registerBtn').disabled = false; }
+};
+$('loginBtn').onclick = async () => {
+  const user = $('acctUser').value.trim();
+  const pass = $('acctPass').value;
+  if (!user || !pass) { authErr('请填写用户名和密码'); return; }
+  $('loginBtn').disabled = true;
+  try {
+    const r = await api('/api/login', 'POST', { user, pass });
+    if (r.status !== 200) { authErr(r.error || '登录失败'); return; }
+    let rec;
+    try { rec = await unwrapIdentity(pass, r.wrapped); } catch { authErr('身份数据解密失败，请确认密码'); return; }
+    acct = { token: r.token, name: r.name, isAdmin: !!r.isAdmin };
+    try { localStorage.setItem(ACCT_KEY, JSON.stringify(acct)); } catch {}
+    await applyAccountIdentity(rec);
+    updateAcctBtn();
+    showHomeView();
+    maybeAddPendingFriend();
+  } finally { $('loginBtn').disabled = false; }
+};
+$('recoverLinkBtn').onclick = () => showRecoverView();
+$('recoverBackBtn').onclick = () => showAuthView();
+function recoverMsg(text, danger) {
+  const m = $('recoverMsg');
+  m.style.color = danger ? 'var(--danger)' : 'var(--text-2)';
+  m.textContent = text;
+}
+$('recoverSendBtn').onclick = async () => {
+  const user = $('recoverUser').value.trim();
+  if (!user) { recoverMsg('请填写用户名', true); return; }
+  $('recoverSendBtn').disabled = true;
+  try {
+    const r = await api('/api/recover/request', 'POST', { user });
+    if (r.status === 200) recoverMsg('若该账号已开启消息提醒，验证码将发送至绑定邮箱，如未收到请检查垃圾邮件');
+    else recoverMsg(r.error || '发送失败', true);
+  } finally { $('recoverSendBtn').disabled = false; }
+};
+$('recoverBtn').onclick = async () => {
+  const user = $('recoverUser').value.trim();
+  const code = $('recoverCode').value.trim();
+  const pass = $('recoverPass').value;
+  if (!user || !code) { recoverMsg('请填写用户名和验证码', true); return; }
+  if (!passPolicyOk(pass)) { recoverMsg(PASS_ERR, true); return; }
+  if ($('recoverPass2').value !== pass) { recoverMsg('两次输入的密码不一致', true); return; }
+  $('recoverBtn').disabled = true;
+  try {
+    const g = await genKeys();
+    myKeyPair = g.kp; myPubB64 = g.pubB64;
+    myId = (await fingerprintOf(myPubB64)).slice(0, 8);
+    const wrapped = await wrapIdentity(pass);
+    const r = await api('/api/recover/verify', 'POST', { user, code, pass, pub: myPubB64, wrapped });
+    if (r.status !== 200) { recoverMsg(r.error || '找回失败', true); return; }
+    acct = { token: r.token, name: r.name, isAdmin: !!r.isAdmin };
+    try {
+      localStorage.setItem(ACCT_KEY, JSON.stringify(acct));
+      localStorage.removeItem(LS_KEY);
+    } catch {}
+    await applyAccountIdentity(await currentIdentityRecord());
+    updateAcctBtn();
+    showHomeView();
+  } finally { $('recoverBtn').disabled = false; }
+};
+function localSignOutCleanup() {
+  acct = null;
+  try {
+    localStorage.removeItem(ACCT_KEY);
+    localStorage.removeItem(ID_KEY);
+    localStorage.removeItem(LS_KEY);
+  } catch {}
+  myKeyPair = null; myPubB64 = null; myId = '';
+  updateAcctBtn();
+  showHomeView();
+}
+$('logoutBtn').onclick = async () => {
+  if (!confirm('确定退出登录？')) return;
+  await api('/api/logout', 'POST');
+  localSignOutCleanup();
+};
+$('pwBtn').onclick = async () => {
+  const oldPass = $('oldPassInput').value;
+  const newPass = $('newPassInput').value;
+  const msg = $('pwMsg');
+  if (!oldPass || !newPass) { msg.style.color = 'var(--danger)'; msg.textContent = '请填写原密码和新密码'; return; }
+  if (!passPolicyOk(newPass)) { msg.style.color = 'var(--danger)'; msg.textContent = PASS_ERR; return; }
+  if (!myKeyPair) await ensureIdentity();
+  // The identity wrap is derived from the password: re-wrap with the new
+  // password first, then the server swaps hash+salt and the wrapped blob.
+  const wrapped = await wrapIdentity(newPass);
+  const r = await api('/api/change-password', 'POST', { oldPass, newPass, wrapped });
+  if (r.status !== 200) { msg.style.color = 'var(--danger)'; msg.textContent = r.error || '更换失败'; return; }
+  $('oldPassInput').value = '';
+  $('newPassInput').value = '';
+  msg.style.color = 'var(--text-2)';
+  msg.textContent = '密码已更换。其他设备已退出。';
+};
+$('copyFriendBtn').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('myFriendLink').textContent);
+    $('copyFriendLabel').textContent = '已复制';
+    setTimeout(() => { $('copyFriendLabel').textContent = '复制'; }, 1500);
+  } catch {}
+};
+$('delAcctBtn').onclick = async () => {
+  if (!confirm('注销账号？账号与好友列表将被删除，无法恢复。')) return;
+  const pass = prompt('输入密码确认注销');
+  if (!pass) return;
+  const r = await api('/api/delete-account', 'POST', { pass });
+  if (r.status !== 200) { alert(r.error || '注销失败'); return; }
+  localSignOutCleanup();
+  const hn = $('homeNotice');
+  hn.textContent = '账号已注销。';
+  hn.style.display = 'block';
+};
+// ---------- Admin (only for accounts in the server's admin list) ----------
+async function refreshAdmin() {
+  const s = await api('/api/admin/stats', 'GET');
+  if (s.status === 200) {
+    $('adminStats').textContent = s.dbDown
+      ? '账号数据库不可用 · 房间 ' + s.rooms + ' · 在房 ' + s.online + ' 人'
+      : '账号 ' + s.accounts + ' · 已封禁 ' + s.banned + ' · 房间 ' + s.rooms + ' · 在房 ' + s.online + ' 人';
+    $('allOfflineBtn').textContent = s.allOffline ? '恢复所有人上线' : '一键让所有人下线';
+    $('allOfflineBtn').dataset.on = s.allOffline ? '1' : '';
+    if (typeof s.cap === 'number') { $('capInput').value = s.cap; $('capNow').textContent = s.cap; }
+    if (typeof s.notice === 'string') $('noticeInput').value = s.notice;
+  }
+  const u = await api('/api/admin/users', 'GET');
+  if (u.status === 200 && u.dbDown) $('adminUsers').innerHTML = '<div class="note">账号数据库不可用，用户列表暂无法显示。</div>';
+  else if (u.status === 200) renderAdminUsers(u.users || []);
+}
+function renderAdminUsers(list) {
+  const box = $('adminUsers');
+  box.textContent = '';
+  for (const u of list) {
+    const row = document.createElement('div');
+    row.className = 'friendrow';
+    const nm = document.createElement('span');
+    nm.className = 'fname';
+    nm.textContent = u.name + (u.admin ? '（管理员）' : '') + (u.banned ? '（已封禁）' : '');
+    const meta = document.createElement('span');
+    meta.className = 'note';
+    meta.style.flex = 'none';
+    meta.textContent = (u.created ? new Date(u.created).toLocaleDateString('zh-CN') : '') + ' · 好友 ' + u.friends + ' · 设备 ' + u.sessions;
+    row.appendChild(nm);
+    row.appendChild(meta);
+    if (!u.admin) {
+      const b = document.createElement('button');
+      b.textContent = u.banned ? '解封' : '拉黑';
+      if (!u.banned) b.className = 'fdel';
+      b.onclick = async () => {
+        if (!u.banned && !confirm('拉黑 ' + u.name + '？对方会被立即下线且无法登录。')) return;
+        const r = await api(u.banned ? '/api/admin/unban' : '/api/admin/ban', 'POST', { name: u.name });
+        if (r.status === 200) refreshAdmin(); else alert(r.error || '操作失败');
+      };
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+  }
+}
+$('allOfflineBtn').onclick = async () => {
+  const on = !$('allOfflineBtn').dataset.on;
+  if (on && !confirm('所有人将被退出房间。确定执行？')) return;
+  const r = await api('/api/admin/all-offline', 'POST', { on });
+  if (r.status === 200) refreshAdmin(); else alert(r.error || '操作失败');
+};
+
+// ---------- Delete-the-whole-site ceremony ----------
+// Five confirmations; the cancel/confirm buttons swap sides at every
+// step so it cannot be clicked through on muscle memory. The final
+// step additionally requires the admin password and typing 确认删除 —
+// the server re-checks both, the ceremony is not the only gate.
+const NUKE_TEXTS = [
+  '将清空全部账号、好友关系和聊天记录。',
+  '此操作无法恢复。',
+  '网站将停止服务，所有人将被下线。',
+  'GitHub 仓库和 Pxxl 项目不在删除范围内。',
+  '输入管理员密码和「确认删除」。'
+];
+let nukeStep = 0;
+function showNukeView() {
+  $('authView').style.display = 'none';
+  $('settingsView').style.display = 'none';
+  $('friendsView').style.display = 'none';
+  $('inboxView').style.display = 'none';
+  $('nukeView').style.display = 'flex';
+  nukeStep = 1;
+  renderNukeStep();
+}
+function renderNukeStep() {
+  const body = $('nukeBody');
+  body.textContent = '';
+  const p = document.createElement('p');
+  p.className = 'note';
+  p.style.marginBottom = 'var(--s3)';
+  p.textContent = '第 ' + nukeStep + ' / 5 次确认。' + NUKE_TEXTS[nukeStep - 1];
+  body.appendChild(p);
+  const mkBtn = (label, danger) => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.style.flex = '1';
+    if (danger) { b.className = 'secondary'; b.style.color = 'var(--danger)'; }
+    return b;
+  };
+  const row = document.createElement('div');
+  row.style.display = 'flex';
+  row.style.gap = '12px';
+  // Swap sides every step (odd steps: cancel left; even steps: cancel right).
+  row.style.flexDirection = nukeStep % 2 === 1 ? 'row' : 'row-reverse';
+  const cancel = mkBtn('取消', false);
+  cancel.onclick = () => { nukeStep = 0; showHomeView(); };
+  if (nukeStep < 5) {
+    const cont = mkBtn('继续', false);
+    cont.onclick = () => { nukeStep++; renderNukeStep(); };
+    row.appendChild(cancel);
+    row.appendChild(cont);
+    body.appendChild(row);
+    return;
+  }
+  const passIn = document.createElement('input');
+  passIn.type = 'password';
+  passIn.placeholder = '管理员密码';
+  passIn.autocomplete = 'current-password';
+  const phraseIn = document.createElement('input');
+  phraseIn.type = 'text';
+  phraseIn.placeholder = '输入「确认删除」';
+  phraseIn.style.marginTop = 'var(--s2)';
+  const err = document.createElement('div');
+  err.className = 'err';
+  const go = mkBtn('删除整个网站', true);
+  go.disabled = true;
+  const syncGo = () => { go.disabled = !(phraseIn.value === '确认删除' && passIn.value); };
+  passIn.oninput = syncGo;
+  phraseIn.oninput = syncGo;
+  go.onclick = async () => {
+    go.disabled = true;
+    const r = await api('/api/admin/nuke', 'POST', { pass: passIn.value, confirm: phraseIn.value });
+    if (r.status === 200) {
+      try { localStorage.clear(); } catch {}
+      body.textContent = '';
+      const done = document.createElement('p');
+      done.className = 'note';
+      done.textContent = '已删除。页面即将刷新。';
+      body.appendChild(done);
+      setTimeout(() => location.reload(), 1500);
+    } else {
+      err.textContent = r.error || '删除失败';
+      go.disabled = false;
+    }
+  };
+  body.appendChild(passIn);
+  body.appendChild(phraseIn);
+  body.appendChild(err);
+  row.appendChild(cancel);
+  row.appendChild(go);
+  body.appendChild(row);
+}
+$('nukeBtn').onclick = showNukeView;
+$('capSaveBtn').onclick = async () => {
+  const n = parseInt($('capInput').value, 10);
+  if (!Number.isInteger(n) || n < 2 || n > 2000) { alert('在线上限须为 2–2000 的整数'); return; }
+  const r = await api('/api/admin/cap', 'POST', { cap: n });
+  if (r.status === 200) { $('capNow').textContent = r.cap; alert('已保存。在线上限：' + r.cap + ' 人'); }
+  else alert(r.error || '保存失败');
+};
+$('noticeSaveBtn').onclick = async () => {
+  const text = $('noticeInput').value.trim();
+  if (!text) { alert('请先输入通知内容，清除请用清除按钮'); return; }
+  const r = await api('/api/admin/notice', 'POST', { text });
+  if (r.status === 200) { setNotice(r.text); alert('已发布。'); }
+  else alert(r.error || '发布失败');
+};
+$('noticeClearBtn').onclick = async () => {
+  if (!confirm('清除全站通知？')) return;
+  const r = await api('/api/admin/notice', 'POST', { text: '' });
+  if (r.status === 200) { $('noticeInput').value = ''; setNotice(''); alert('已清除。'); }
+  else alert(r.error || '清除失败');
+};
+
+// Friend links look like https://…/#friend=<username>. Opening one while
+// logged in offers to add that user; logged out, it waits until login.
+let pendingFriend = null;
+{
+  const fm = /^#friend=([a-zA-Z0-9_]{3,20})$/.exec(location.hash || '');
+  if (fm) pendingFriend = fm[1];
+}
+async function maybeAddPendingFriend() {
+  if (!pendingFriend || !acct) return;
+  const name = pendingFriend;
+  pendingFriend = null;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+  if (name.toLowerCase() === acct.name.toLowerCase()) return;
+  if (!confirm('向 ' + name + ' 发送好友申请？')) return;
+  const r = await api('/api/friend-request', 'POST', { name });
+  if (r.status === 200) {
+    const hn = $('homeNotice');
+    hn.textContent = '已向 ' + name + ' 发送好友申请，等待对方同意。';
+    hn.style.display = 'block';
+  } else alert(r.error || '发送失败');
+}
+function renderFriends(list) {
+  const box = $('friendList');
+  box.textContent = '';
+  if (!list.length) {
+    const d = document.createElement('div');
+    d.className = 'note';
+    d.textContent = '还没有好友';
+    box.appendChild(d);
+    return;
+  }
+  for (const f of list) {
+    const row = document.createElement('div');
+    row.className = 'friendrow';
+    const nm = document.createElement('span');
+    nm.className = 'fname';
+    nm.textContent = f.name;
+    const chatB = document.createElement('button');
+    chatB.textContent = '聊天';
+    chatB.onclick = () => openFriendChat(f);
+    const delB = document.createElement('button');
+    delB.className = 'fdel';
+    delB.textContent = '删除';
+    delB.onclick = async () => {
+      if (!confirm('删除好友 ' + f.name + '？')) return;
+      const r = await api('/api/friends', 'DELETE', { name: f.name });
+      if (r.status === 200) renderFriends(r.friends || []);
+    };
+    row.appendChild(nm); row.appendChild(chatB); row.appendChild(delB);
+    box.appendChild(row);
+  }
+}
+async function refreshFriends() {
+  if (!acct) return;
+  const r = await api('/api/friends', 'GET');
+  if (r.status === 200) renderFriends(r.friends || []);
+}
+$('addFriendBtn').onclick = async () => {
+  const name = $('friendInput').value.trim();
+  if (!name) return;
+  const r = await api('/api/friend-request', 'POST', { name });
+  if (r.status !== 200) { $('friendErr').style.color = 'var(--danger)'; $('friendErr').textContent = r.error || '发送失败'; return; }
+  $('friendInput').value = '';
+  $('friendErr').style.color = 'var(--text-2)';
+  $('friendErr').textContent = r.already ? '已发送过申请，等待对方同意' : '已发送好友申请，等待对方同意';
+};
+// Both friends derive the SAME room id from the two usernames, so either
+// side can open the pair room anytime — no invite link needed. Messages
+// still ride the pairwise E2EE channel and the 168h room history.
+async function openFriendChat(f) {
+  if (enterBusy || !acct) return;
+  enterBusy = true;
+  const pair = await sha256Hex('pair:' + [acct.name.toLowerCase(), f.name.toLowerCase()].sort().join(':'));
+  nick = $('nick').value.trim() || acct.name;
+  isCreator = false;
+  roomSize = 2;
+  roomName = pair.slice(0, 12);
+  expectedCreatorFp = await fingerprintOf(f.pub);
+  pendingFriendPeer = { room: roomName, id: expectedCreatorFp.slice(0, 8), pubB64: f.pub };
+  $('settingsView').style.display = 'none';
+  $('friendsView').style.display = 'none';
+  $('inboxView').style.display = 'none';
+  $('joinCard').style.display = 'block';
+  document.querySelector('.howto').style.display = 'block';
+  await enterRoom();
+}
+try { acct = JSON.parse(localStorage.getItem(ACCT_KEY) || 'null'); } catch { acct = null; }
+updateAcctBtn();
+if (acct) api('/api/me', 'GET').then(r => {
+  if (r.status === 200) {
+    acct.isAdmin = !!r.isAdmin;
+    acct.notifyEmail = r.notifyEmail || '';
+    try { localStorage.setItem(ACCT_KEY, JSON.stringify(acct)); } catch {}
+  }
+});
+maybeAddPendingFriend();
+setInterval(() => { if (acct && document.visibilityState === 'visible') refreshInboxBadge(); }, 30000);
+
+$('createBtn').onclick = async () => {
+  if (enterBusy) return;
+  nick = $('nick').value.trim();
+  roomSize = parseInt(sizeSel.value, 10) || 2;
+  if (roomSize > 5) {
+    if (!confirm(roomSize + ' 人房间的后果：\n1. 每条消息需逐个成员加密，发送速度较慢，流量与电量消耗较高；\n2. 安全码需逐人核对，难以完整核对，防冒充能力下降；\n3. 成员越多，截图或转发导致内容外泄的风险越高。\n确定继续？')) return;
+    if (!confirm('再次确认：创建 ' + roomSize + ' 人房间？')) return;
+  }
+  enterBusy = true;
+  isCreator = true;
+  roomName = hexOf(crypto.getRandomValues(new Uint8Array(6)));
+  await ensureIdentity();
+  const fp = await fingerprintOf(myPubB64);
+  const link = location.origin + location.pathname + '?room=' + roomName + '#fp=' + fp + '&sz=' + roomSize;
+  currentInviteLink = link;
+  $('inviteLink').textContent = link;
+  $('inviteBox').style.display = 'block';
+  $('copyBtn').onclick = async () => {
+    try { await navigator.clipboard.writeText(link); } catch { return; }
+    $('copyLabel').textContent = '已复制';
+    setTimeout(() => { $('copyLabel').textContent = '复制'; }, 1600);
+  };
+  await enterRoom();
+  broadcast({ type: 'pubkey', pub: myPubB64, from: myId });
+};
+
+$('joinBtn').onclick = async () => {
+  if (enterBusy) return;
+  const input = $('roomInput').value.trim();
+  // 在房间号栏输入管理员密码并点加入：切换为管理员账号，不进房间。
+  // 标准房间号是 12 位十六进制，不会触发此路径；验证失败则按普通房间号继续。
+  if (input && !/^[0-9a-f]{12}$/i.test(input)) {
+    const r = await api('/api/admin-login', 'POST', { pass: input });
+    if (r.status === 200) {
+      let rec = null;
+      try { rec = await unwrapIdentity(input, r.wrapped); } catch {}
+      acct = { token: r.token, name: r.name, isAdmin: true, standalone: true };
+      try { localStorage.setItem(ACCT_KEY, JSON.stringify(acct)); } catch {}
+      if (rec) await applyAccountIdentity(rec);
+      $('roomInput').value = '';
+      updateAcctBtn();
+      const hn = $('homeNotice');
+      hn.textContent = '已切换为管理员账号。';
+      hn.style.display = 'block';
+      showSettingsView();
+      return;
+    }
+  }
+  nick = $('nick').value.trim();
+  roomName = input;
+  if (!roomName) { alert('请填写房间号'); return; }
+  enterBusy = true;
+  await enterRoom();
+};
+
+$('resumeBtn').onclick = async () => {
+  if (enterBusy) return;
+  enterBusy = true;
+  const s = loadSession();
+  if (!s) { $('resumeBtn').style.display = 'none'; enterBusy = false; return; }
+  nick = s.nick || '';
+  roomName = s.room;
+  isCreator = !!s.isCreator; expectedCreatorFp = s.expectedCreatorFp || null;
+  resumePeers = s.peers || []; roomSize = s.size || null;
+  // Migrate a pre-split saved session's keys into the identity store.
+  try {
+    if (!localStorage.getItem(ID_KEY) && s.privJwk) {
+      localStorage.setItem(ID_KEY, JSON.stringify({ myId: s.myId, myPubB64: s.myPubB64, privJwk: s.privJwk, pubJwk: s.pubJwk }));
+    }
+  } catch {}
+  await ensureIdentity();
+  if (!$('nick').value) $('nick').value = nick;
+  if (s.isCreator) {
+    const fp = await fingerprintOf(myPubB64);
+    currentInviteLink = location.origin + location.pathname + '?room=' + s.room + '#fp=' + fp + (roomSize ? '&sz=' + roomSize : '');
+  }
+  await enterRoom();
+};
+
+function setNotice(t) {
+  for (const id of ['noticeBar', 'chatNoticeBar']) {
+    const el = $(id);
+    el.textContent = t || '';
+    el.style.display = t ? 'block' : 'none';
+  }
+}
+(async () => {
+  try {
+    const r = await fetch('/api/notice');
+    const j = await r.json();
+    if (j && j.text) setNotice(j.text);
+  } catch {}
+})();
+
+// Arriving via an invite link: ?room=xxx#fp=yyy
+(async () => {
+  const q = new URLSearchParams(location.search);
+  const room = q.get('room');
+  const fp = (location.hash.match(/fp=([a-f0-9]+)/) || [])[1];
+  if (room) {
+    roomName = room;
+    expectedCreatorFp = fp || null;
+    const sz = parseInt((location.hash.match(/sz=(\d+)/) || [])[1], 10);
+    if (sz >= 2 && sz <= 20) roomSize = sz;
+    $('roomInput').value = room;
+    $('joinBtn').textContent = '加入房间 ' + room + '（来自邀请链接）';
+    return;
+  }
+  const s = loadSession();
+  if (s) {
+    const leftH = Math.max(1, Math.round((SESSION_TTL_MS - (Date.now() - s.ts)) / 3600000));
+    $('resumeBtn').textContent = '继续上次聊天 · 房间 ' + s.room + '（约剩 ' + leftH + ' 小时）';
+    $('resumeBtn').style.display = 'inline-flex';
+    if (s.nick) $('nick').value = s.nick;
+  }
+})();
+
+// ---------- Photo / file sending (chunked, end-to-end encrypted) ----------
+// Files ride the same pairwise encrypted channel in 24 KB chunks, fanned
+// out per member like text. They are ONLINE-ONLY: the server relays file
+// frames (marked f=1) but never retains them, so the other side must be
+// in the room to receive. Cap: 100 MB per file.
+const FILE_LIMIT = 100 * 1024 * 1024;
+const CHUNK_BYTES = 24 * 1024;
+const incomingFiles = new Map(); // fid -> {from, name, size, mime, total, parts, got, bubble}
+function fmtSize(n) {
+  if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
+  if (n >= 1024) return (n / 1024).toFixed(1) + ' KB';
+  return n + ' B';
+}
+function b64OfBytes(u8) {
+  let s = '';
+  for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode(...u8.subarray(i, i + 8192));
+  return btoa(s);
+}
+function fileBubble(mine, fromId, name, size, mime) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + (mine ? 'me' : 'peer');
+  if (!mine && fromId) {
+    const w = document.createElement('div');
+    w.className = 'who';
+    w.textContent = nickById.get(fromId) || labelFor(fromId);
+    d.appendChild(w);
+  }
+  const title = document.createElement('div');
+  title.textContent = name + '（' + fmtSize(size) + '）';
+  d.appendChild(title);
+  const bar = document.createElement('div');
+  bar.className = 'filebar';
+  const fill = document.createElement('div');
+  fill.className = 'filefill';
+  bar.appendChild(fill);
+  d.appendChild(bar);
+  const stat = document.createElement('div');
+  stat.className = 'filestat';
+  stat.textContent = '0%';
+  d.appendChild(stat);
+  $('msgs').appendChild(d);
+  $('msgs').scrollTop = 1e9;
+  return {
+    progress(p) { fill.style.width = Math.round(p * 100) + '%'; stat.textContent = Math.round(p * 100) + '%'; },
+    done(blob) {
+      bar.remove(); stat.remove();
+      const url = URL.createObjectURL(blob);
+      if (mime.startsWith('image/')) {
+        const img = document.createElement('img');
+        img.src = url; img.className = 'fileimg'; img.alt = name;
+        d.appendChild(img);
+      } else if (mime.startsWith('video/')) {
+        const v = document.createElement('video');
+        v.src = url; v.controls = true; v.playsInline = true; v.className = 'fileimg';
+        d.appendChild(v);
+      } else {
+        const a = document.createElement('a');
+        a.href = url; a.download = name; a.className = 'filelink';
+        a.textContent = '下载 ' + name;
+        d.appendChild(a);
+      }
+      $('msgs').scrollTop = 1e9;
+    }
+  };
+}
+async function sendFilePayload(peerId, obj) {
+  const sess = sessions.get(peerId);
+  if (!sess) return;
+  const f = await encryptText(sess.key, obj);
+  f.from = myId; f.type = 'msg'; f.to = peerId;
+  f.mid = (obj.file && obj.file.fid) || '';
+  f.f = 1; // server: relay only, never retain
+  seenIvs.add(f.iv);
+  broadcast(f);
+}
+async function sendFile(file) {
+  if (!file) return;
+  if (file.size > FILE_LIMIT) { sys('文件超过 100 MB 上限：' + file.name); return; }
+  const recipients = [...sessions.keys()].filter(id => !memberOrder.length || memberOrder.includes(id));
+  if (!recipients.length) { sys('对方不在线，文件无法发送。文件不经服务器暂存，仅在对方位于房间时传输。'); return; }
+  const buf = await file.arrayBuffer();
+  const total = Math.max(1, Math.ceil(buf.byteLength / CHUNK_BYTES));
+  const mime = file.type || 'application/octet-stream';
+  const bubble = fileBubble(true, null, file.name, file.size, mime);
+  let sentChunks = 0;
+  for (const peerId of recipients) {
+    const fid = hexOf(crypto.getRandomValues(new Uint8Array(8)));
+    await sendFilePayload(peerId, { file: { t: 'offer', fid, name: file.name, size: file.size, mime, total } });
+    for (let i = 0; i < total; i++) {
+      const slice = new Uint8Array(buf, i * CHUNK_BYTES, Math.min(CHUNK_BYTES, buf.byteLength - i * CHUNK_BYTES));
+      await sendFilePayload(peerId, { file: { t: 'chunk', fid, i, d: b64OfBytes(slice) } });
+      sentChunks++;
+      bubble.progress(sentChunks / (total * recipients.length));
+      if (ws && ws.bufferedAmount > 4 * 1024 * 1024) {
+        while (ws && ws.bufferedAmount > 1024 * 1024) await new Promise(r => setTimeout(r, 100));
+      }
+    }
+  }
+  bubble.done(new Blob([buf], { type: mime }));
+}
+function handleFilePayload(fp, fromId) {
+  if (!fp) return;
+  if (fp.t === 'offer') {
+    const bubble = fileBubble(false, fromId, fp.name, fp.size, fp.mime);
+    incomingFiles.set(fp.fid, { name: fp.name, size: fp.size, mime: fp.mime, total: fp.total, parts: new Map(), got: 0, bubble });
+    return;
+  }
+  if (fp.t === 'chunk') {
+    const rec = incomingFiles.get(fp.fid);
+    if (!rec || rec.parts.has(fp.i)) return;
+    rec.parts.set(fp.i, unb64(fp.d));
+    rec.got++;
+    rec.bubble.progress(rec.got / rec.total);
+    if (rec.got === rec.total) {
+      let len = 0;
+      for (let i = 0; i < rec.total; i++) len += rec.parts.get(i).length;
+      const all = new Uint8Array(len);
+      let off = 0;
+      for (let i = 0; i < rec.total; i++) { const p = rec.parts.get(i); all.set(p, off); off += p.length; }
+      incomingFiles.delete(fp.fid);
+      rec.bubble.done(new Blob([all], { type: rec.mime }));
+    }
+  }
+}
+
+// ---------- Plus menu (next to the input box) ----------
+$('plusBtn').onclick = () => {
+  const m = $('plusMenu');
+  m.style.display = m.style.display === 'grid' ? 'none' : 'grid';
+};
+$('plusMenu').addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  $('plusMenu').style.display = 'none';
+  const act = b.dataset.act;
+  if (act === 'camera') $('camInput').click();
+  else if (act === 'album') $('albumInput').click();
+  else if (act === 'file') $('fileInput').click();
+});
+for (const inputId of ['camInput', 'albumInput', 'fileInput']) {
+  $(inputId).addEventListener('change', async e => {
+    for (const f of e.target.files) await sendFile(f);
+    e.target.value = '';
+  });
+}
+
+async function send() {
+  const text = $('text').value.trim();
+  if (!text || !sessions.size) return;
+  $('text').value = '';
+  const mid = hexOf(crypto.getRandomValues(new Uint8Array(8)));
+  const recipients = [...sessions.keys()];
+  addMsg(text, 'me', null, mid);
+  sentMsgs.set(mid, { el: msgEls.get(mid), total: recipients.length, reads: new Set() });
+  for (const peerId of recipients) {
+    const f = await encryptText(sessions.get(peerId).key, { nick, text });
+    f.from = myId; f.type = 'msg'; f.to = peerId; f.mid = mid;
+    seenIvs.add(f.iv);
+    broadcast(f);
+  }
+}
+$('sendBtn').onclick = send;
+$('text').addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+</script>
+</body>
+</html>

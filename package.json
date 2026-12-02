@@ -1,0 +1,16 @@
+{
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "description": "End-to-end encrypted ephemeral chat. Server relays ciphertext only.",
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "server.js",
+  "name": "secret-room-chat",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "version": "0.1.0",
+  "license": "MIT"
+}
