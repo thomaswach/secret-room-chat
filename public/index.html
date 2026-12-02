@@ -37,7 +37,6 @@
   label:first-child { margin-top: 0; }
   input, select, textarea { width: 100%; font-size: 16px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: var(--r1); padding: 10px var(--s3); outline: none; }
   textarea { font-size: 14px; resize: vertical; }
-  .noticebar { border: 1px solid var(--border); border-radius: var(--r1); padding: var(--s3); font-size: 13px; margin-bottom: var(--s4); white-space: pre-wrap; word-break: break-word; }
   input:focus, select:focus { border-color: var(--text); }
   button { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); font-size: 15px; border-radius: var(--r1); padding: 11px var(--s4); cursor: pointer; border: 1px solid transparent; }
   button.primary { background: var(--primary); color: var(--primary-text); font-weight: 600; width: 100%; margin-top: var(--s3); }
@@ -68,7 +67,6 @@
   .filelink { color: inherit; display: inline-block; margin-top: var(--s2); }
   .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--s3); }
   #acctBtn, #friendsBtn, #inboxBtn { background: var(--bg); color: var(--text); border: 1px solid var(--border); padding: 6px var(--s3); font-size: 13px; }
-  body.standalone .acctOnly { display: none; }
   #inboxBadge { display: none; background: var(--danger); color: #fff; border-radius: 999px; font-size: 11px; line-height: 1; padding: 2px 5px; }
   .friendrow { display: flex; align-items: center; gap: var(--s2); padding: var(--s2) 0; border-bottom: 1px solid var(--border); }
   .friendrow .fname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -115,7 +113,6 @@
     <div><b>3</b>对方打开链接，自动建立加密会话</div>
   </div>
 
-  <div id="noticeBar" class="noticebar" style="display:none"></div>
 
   <div class="card" id="joinCard">
     <div id="homeNotice" style="display:none;color:var(--danger);font-size:13px;margin-bottom:var(--s3)"></div>
@@ -190,7 +187,7 @@
     <button class="secondary" id="setBackBtn" style="width:auto;margin-bottom:var(--s3)">返回</button>
     <label>账号</label>
     <div id="setAcctName" style="margin-bottom:var(--s3)"></div>
-    <div class="acctOnly">
+    <div>
     <label for="oldPassInput">更换密码</label>
     <input id="oldPassInput" type="password" autocomplete="current-password" placeholder="原密码">
     <input id="newPassInput" type="password" autocomplete="new-password" placeholder="新密码">
@@ -225,35 +222,10 @@
     </div>
     </div>
     <button class="secondary" id="logoutBtn" style="margin-top:var(--s4)">退出登录</button>
-    <div class="acctOnly">
+    <div>
     <button class="secondary" id="delAcctBtn" style="margin-top:var(--s2);color:var(--danger)">注销账号</button>
     <div class="note">注销后账号与好友列表会被删除，无法恢复。</div>
     </div>
-    <div id="adminSection" style="display:none">
-      <label style="margin-top:var(--s4)">管理员</label>
-      <div id="adminStats" class="note"></div>
-      <div id="adminUsers"></div>
-      <button class="secondary" id="allOfflineBtn" style="color:var(--danger)">一键让所有人下线</button>
-      <label style="margin-top:var(--s3)">全站在线上限（人）</label>
-      <div style="display:flex;gap:12px">
-        <input id="capInput" type="number" min="2" max="2000" step="1" style="flex:1">
-        <button class="secondary" id="capSaveBtn" style="flex:none;width:auto;padding-left:16px;padding-right:16px">保存</button>
-      </div>
-      <div class="note">所有房间合计在线人数上限，2–2000。当前 <span id="capNow">—</span> 人。</div>
-      <label style="margin-top:var(--s4)">全站通知</label>
-      <textarea id="noticeInput" rows="3" maxlength="200" placeholder="输入通知内容"></textarea>
-      <div style="display:flex;gap:12px">
-        <button class="secondary" id="noticeSaveBtn" style="flex:1">发布</button>
-        <button class="secondary" id="noticeClearBtn" style="flex:1">清除</button>
-      </div>
-      <div class="note">显示在首页与聊天页顶部，发布后立即生效。</div>
-      <button class="secondary" id="nukeBtn" style="color:var(--danger)">删除整个网站</button>
-    </div>
-  </div></div>
-
-  <div class="modal" id="nukeView"><div class="sheet">
-    <div class="modalhead"><span class="modalback" id="nukeBack">返回</span><span class="modaltitle">删除网站</span><span class="modalsp"></span></div>
-    <div id="nukeBody"></div>
   </div></div>
 
   <div class="modal" id="friendsView"><div class="sheet">
@@ -269,7 +241,6 @@
   </div></div>
 
   <div id="chat">
-    <div id="chatNoticeBar" class="noticebar" style="display:none"></div>
     <div class="chatbar">
       <button id="backBtn">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
@@ -1006,8 +977,6 @@ async function handleFrame(f) {
   if (f.type === 'room_full') { exitRoom('该房间已满，无法加入。'); return; }
   if (f.type === 'kicked') { exitRoom('已被房主移出该房间。', true); return; }
   if (f.type === 'replaced') { exitRoom('该房间已在另一个标签页打开，本页已退出。'); return; }
-  if (f.type === 'force_exit' || f.type === 'all_offline') { exitRoom('管理员已让所有人下线，暂时无法进入房间。'); return; }
-  if (f.type === 'notice') { setNotice(f.text || ''); return; }
   if (f.type === 'history') { pendingHistory = f.items || []; pendingReads = new Set(f.reads || []); flushHistory(); return; }
   if (f.type === 'purged') { clearRecords(false, true); return; }
   if (f.type === 'purge_notice') { sys('对方已删除全部聊天记录。'); return; }
@@ -1057,7 +1026,6 @@ async function handleFrame(f) {
   if (f.type === 'locked') { roomLocked = true; $('lockBtn').textContent = '解锁房间'; renderStatus(); sys('房间已锁定。'); return; }
   if (f.type === 'unlocked') { roomLocked = false; $('lockBtn').textContent = '锁定房间'; renderStatus(); sys('房间已解锁。'); return; }
   if (f.type === 'room_locked') { exitRoom('该房间已锁定，无法加入。'); return; }
-  if (f.type === 'server_full') { exitRoom('服务器同时在线人数已达上限（2500 人），请稍后再试。'); return; }
 }
 
 function clearRecords(notify, byPeer) {
@@ -1131,7 +1099,7 @@ async function enterRoom() {
       $('lockBtn').style.display = 'inline-flex';
       $('codesBtn').style.display = 'inline-flex';
       ws.send(JSON.stringify({ type: 'join', room: roomName, id: myId, size: roomSize || undefined, owner: isCreator || undefined }));
-      if (acct && acct.token && !acct.standalone) ws.send(JSON.stringify({ type: 'bind', token: acct.token }));
+      if (acct && acct.token) ws.send(JSON.stringify({ type: 'bind', token: acct.token }));
       $('status').textContent = '已连接 · 房间 ' + roomName + ' · 等待对方加入';
       broadcast({ type: 'pubkey', pub: myPubB64, from: myId });
       // Resuming with known members: re-derive the pairwise session keys
@@ -1265,10 +1233,9 @@ async function applyAccountIdentity(rec) {
 }
 function updateAcctBtn() {
   $('acctBtn').textContent = acct ? '设置' : '账号登录';
-  $('friendsBtn').style.display = acct && !acct.standalone ? 'inline-flex' : 'none';
-  $('inboxBtn').style.display = acct && !acct.standalone ? 'inline-flex' : 'none';
-  document.body.classList.toggle('standalone', !!(acct && acct.standalone));
-  if (acct && !acct.standalone) refreshInboxBadge();
+  $('friendsBtn').style.display = acct ? 'inline-flex' : 'none';
+  $('inboxBtn').style.display = acct ? 'inline-flex' : 'none';
+  if (acct) refreshInboxBadge();
 }
 function showHomeView() {
   $('authView').style.display = 'none';
@@ -1276,7 +1243,6 @@ function showHomeView() {
   $('settingsView').style.display = 'none';
   $('friendsView').style.display = 'none';
   $('inboxView').style.display = 'none';
-  $('nukeView').style.display = 'none';
   $('joinCard').style.display = 'block';
 }
 function showAuthView() {
@@ -1365,9 +1331,7 @@ async function showSettingsView() {
   $('oldPassInput').value = '';
   $('newPassInput').value = '';
   $('myFriendLink').textContent = acct ? location.origin + location.pathname + '#friend=' + acct.name : '';
-  $('adminSection').style.display = acct && acct.isAdmin ? 'block' : 'none';
-  if (acct && acct.isAdmin) refreshAdmin();
-  if (acct && !acct.standalone) {
+  if (acct) {
     const me = await api('/api/me', 'GET');
     if (me.status === 200) acct.notifyEmail = me.notifyEmail || '';
   }
@@ -1425,8 +1389,7 @@ $('setFriendsBtn').onclick = () => showFriendsView();
 $('authBackBtn').onclick = showHomeView;
 $('setBackBtn').onclick = showHomeView;
 $('friendsBackBtn').onclick = showHomeView;
-$('nukeBack').onclick = showHomeView;
-for (const modalId of ['authView', 'recoverView', 'settingsView', 'friendsView', 'inboxView', 'nukeView']) {
+for (const modalId of ['authView', 'recoverView', 'settingsView', 'friendsView', 'inboxView']) {
   $(modalId).addEventListener('click', e => { if (e.target === $(modalId)) showHomeView(); });
 }
 $('registerBtn').onclick = async () => {
@@ -1444,7 +1407,7 @@ $('registerBtn').onclick = async () => {
     const wrapped = await wrapIdentity(pass);
     const r = await api('/api/register', 'POST', { user, pass, pub: myPubB64, wrapped });
     if (r.status !== 200) { authErr(r.error || '注册失败'); return; }
-    acct = { token: r.token, name: r.name, isAdmin: !!r.isAdmin };
+    acct = { token: r.token, name: r.name };
     try { localStorage.setItem(ACCT_KEY, JSON.stringify(acct)); } catch {}
     await applyAccountIdentity(await currentIdentityRecord());
     updateAcctBtn();
@@ -1462,7 +1425,7 @@ $('loginBtn').onclick = async () => {
     if (r.status !== 200) { authErr(r.error || '登录失败'); return; }
     let rec;
     try { rec = await unwrapIdentity(pass, r.wrapped); } catch { authErr('身份数据解密失败，请确认密码'); return; }
-    acct = { token: r.token, name: r.name, isAdmin: !!r.isAdmin };
+    acct = { token: r.token, name: r.name };
     try { localStorage.setItem(ACCT_KEY, JSON.stringify(acct)); } catch {}
     await applyAccountIdentity(rec);
     updateAcctBtn();
@@ -1502,7 +1465,7 @@ $('recoverBtn').onclick = async () => {
     const wrapped = await wrapIdentity(pass);
     const r = await api('/api/recover/verify', 'POST', { user, code, pass, pub: myPubB64, wrapped });
     if (r.status !== 200) { recoverMsg(r.error || '找回失败', true); return; }
-    acct = { token: r.token, name: r.name, isAdmin: !!r.isAdmin };
+    acct = { token: r.token, name: r.name };
     try {
       localStorage.setItem(ACCT_KEY, JSON.stringify(acct));
       localStorage.removeItem(LS_KEY);
@@ -1563,170 +1526,6 @@ $('delAcctBtn').onclick = async () => {
   hn.textContent = '账号已注销。';
   hn.style.display = 'block';
 };
-// ---------- Admin (only for accounts in the server's admin list) ----------
-async function refreshAdmin() {
-  const s = await api('/api/admin/stats', 'GET');
-  if (s.status === 200) {
-    $('adminStats').textContent = s.dbDown
-      ? '账号数据库不可用 · 房间 ' + s.rooms + ' · 在房 ' + s.online + ' 人'
-      : '账号 ' + s.accounts + ' · 已封禁 ' + s.banned + ' · 房间 ' + s.rooms + ' · 在房 ' + s.online + ' 人';
-    $('allOfflineBtn').textContent = s.allOffline ? '恢复所有人上线' : '一键让所有人下线';
-    $('allOfflineBtn').dataset.on = s.allOffline ? '1' : '';
-    if (typeof s.cap === 'number') { $('capInput').value = s.cap; $('capNow').textContent = s.cap; }
-    if (typeof s.notice === 'string') $('noticeInput').value = s.notice;
-  }
-  const u = await api('/api/admin/users', 'GET');
-  if (u.status === 200 && u.dbDown) $('adminUsers').innerHTML = '<div class="note">账号数据库不可用，用户列表暂无法显示。</div>';
-  else if (u.status === 200) renderAdminUsers(u.users || []);
-}
-function renderAdminUsers(list) {
-  const box = $('adminUsers');
-  box.textContent = '';
-  for (const u of list) {
-    const row = document.createElement('div');
-    row.className = 'friendrow';
-    const nm = document.createElement('span');
-    nm.className = 'fname';
-    nm.textContent = u.name + (u.admin ? '（管理员）' : '') + (u.banned ? '（已封禁）' : '');
-    const meta = document.createElement('span');
-    meta.className = 'note';
-    meta.style.flex = 'none';
-    meta.textContent = (u.created ? new Date(u.created).toLocaleDateString('zh-CN') : '') + ' · 好友 ' + u.friends + ' · 设备 ' + u.sessions;
-    row.appendChild(nm);
-    row.appendChild(meta);
-    if (!u.admin) {
-      const b = document.createElement('button');
-      b.textContent = u.banned ? '解封' : '拉黑';
-      if (!u.banned) b.className = 'fdel';
-      b.onclick = async () => {
-        if (!u.banned && !confirm('拉黑 ' + u.name + '？对方会被立即下线且无法登录。')) return;
-        const r = await api(u.banned ? '/api/admin/unban' : '/api/admin/ban', 'POST', { name: u.name });
-        if (r.status === 200) refreshAdmin(); else alert(r.error || '操作失败');
-      };
-      row.appendChild(b);
-    }
-    box.appendChild(row);
-  }
-}
-$('allOfflineBtn').onclick = async () => {
-  const on = !$('allOfflineBtn').dataset.on;
-  if (on && !confirm('所有人将被退出房间。确定执行？')) return;
-  const r = await api('/api/admin/all-offline', 'POST', { on });
-  if (r.status === 200) refreshAdmin(); else alert(r.error || '操作失败');
-};
-
-// ---------- Delete-the-whole-site ceremony ----------
-// Five confirmations; the cancel/confirm buttons swap sides at every
-// step so it cannot be clicked through on muscle memory. The final
-// step additionally requires the admin password and typing 确认删除 —
-// the server re-checks both, the ceremony is not the only gate.
-const NUKE_TEXTS = [
-  '将清空全部账号、好友关系和聊天记录。',
-  '此操作无法恢复。',
-  '网站将停止服务，所有人将被下线。',
-  'GitHub 仓库和 Pxxl 项目不在删除范围内。',
-  '输入管理员密码和「确认删除」。'
-];
-let nukeStep = 0;
-function showNukeView() {
-  $('authView').style.display = 'none';
-  $('settingsView').style.display = 'none';
-  $('friendsView').style.display = 'none';
-  $('inboxView').style.display = 'none';
-  $('nukeView').style.display = 'flex';
-  nukeStep = 1;
-  renderNukeStep();
-}
-function renderNukeStep() {
-  const body = $('nukeBody');
-  body.textContent = '';
-  const p = document.createElement('p');
-  p.className = 'note';
-  p.style.marginBottom = 'var(--s3)';
-  p.textContent = '第 ' + nukeStep + ' / 5 次确认。' + NUKE_TEXTS[nukeStep - 1];
-  body.appendChild(p);
-  const mkBtn = (label, danger) => {
-    const b = document.createElement('button');
-    b.textContent = label;
-    b.style.flex = '1';
-    if (danger) { b.className = 'secondary'; b.style.color = 'var(--danger)'; }
-    return b;
-  };
-  const row = document.createElement('div');
-  row.style.display = 'flex';
-  row.style.gap = '12px';
-  // Swap sides every step (odd steps: cancel left; even steps: cancel right).
-  row.style.flexDirection = nukeStep % 2 === 1 ? 'row' : 'row-reverse';
-  const cancel = mkBtn('取消', false);
-  cancel.onclick = () => { nukeStep = 0; showHomeView(); };
-  if (nukeStep < 5) {
-    const cont = mkBtn('继续', false);
-    cont.onclick = () => { nukeStep++; renderNukeStep(); };
-    row.appendChild(cancel);
-    row.appendChild(cont);
-    body.appendChild(row);
-    return;
-  }
-  const passIn = document.createElement('input');
-  passIn.type = 'password';
-  passIn.placeholder = '管理员密码';
-  passIn.autocomplete = 'current-password';
-  const phraseIn = document.createElement('input');
-  phraseIn.type = 'text';
-  phraseIn.placeholder = '输入「确认删除」';
-  phraseIn.style.marginTop = 'var(--s2)';
-  const err = document.createElement('div');
-  err.className = 'err';
-  const go = mkBtn('删除整个网站', true);
-  go.disabled = true;
-  const syncGo = () => { go.disabled = !(phraseIn.value === '确认删除' && passIn.value); };
-  passIn.oninput = syncGo;
-  phraseIn.oninput = syncGo;
-  go.onclick = async () => {
-    go.disabled = true;
-    const r = await api('/api/admin/nuke', 'POST', { pass: passIn.value, confirm: phraseIn.value });
-    if (r.status === 200) {
-      try { localStorage.clear(); } catch {}
-      body.textContent = '';
-      const done = document.createElement('p');
-      done.className = 'note';
-      done.textContent = '已删除。页面即将刷新。';
-      body.appendChild(done);
-      setTimeout(() => location.reload(), 1500);
-    } else {
-      err.textContent = r.error || '删除失败';
-      go.disabled = false;
-    }
-  };
-  body.appendChild(passIn);
-  body.appendChild(phraseIn);
-  body.appendChild(err);
-  row.appendChild(cancel);
-  row.appendChild(go);
-  body.appendChild(row);
-}
-$('nukeBtn').onclick = showNukeView;
-$('capSaveBtn').onclick = async () => {
-  const n = parseInt($('capInput').value, 10);
-  if (!Number.isInteger(n) || n < 2 || n > 2000) { alert('在线上限须为 2–2000 的整数'); return; }
-  const r = await api('/api/admin/cap', 'POST', { cap: n });
-  if (r.status === 200) { $('capNow').textContent = r.cap; alert('已保存。在线上限：' + r.cap + ' 人'); }
-  else alert(r.error || '保存失败');
-};
-$('noticeSaveBtn').onclick = async () => {
-  const text = $('noticeInput').value.trim();
-  if (!text) { alert('请先输入通知内容，清除请用清除按钮'); return; }
-  const r = await api('/api/admin/notice', 'POST', { text });
-  if (r.status === 200) { setNotice(r.text); alert('已发布。'); }
-  else alert(r.error || '发布失败');
-};
-$('noticeClearBtn').onclick = async () => {
-  if (!confirm('清除全站通知？')) return;
-  const r = await api('/api/admin/notice', 'POST', { text: '' });
-  if (r.status === 200) { $('noticeInput').value = ''; setNotice(''); alert('已清除。'); }
-  else alert(r.error || '清除失败');
-};
-
 // Friend links look like https://…/#friend=<username>. Opening one while
 // logged in offers to add that user; logged out, it waits until login.
 let pendingFriend = null;
@@ -1817,7 +1616,6 @@ try { acct = JSON.parse(localStorage.getItem(ACCT_KEY) || 'null'); } catch { acc
 updateAcctBtn();
 if (acct) api('/api/me', 'GET').then(r => {
   if (r.status === 200) {
-    acct.isAdmin = !!r.isAdmin;
     acct.notifyEmail = r.notifyEmail || '';
     try { localStorage.setItem(ACCT_KEY, JSON.stringify(acct)); } catch {}
   }
@@ -1854,25 +1652,6 @@ $('createBtn').onclick = async () => {
 $('joinBtn').onclick = async () => {
   if (enterBusy) return;
   const input = $('roomInput').value.trim();
-  // 在房间号栏输入管理员密码并点加入：切换为管理员账号，不进房间。
-  // 标准房间号是 12 位十六进制，不会触发此路径；验证失败则按普通房间号继续。
-  if (input && !/^[0-9a-f]{12}$/i.test(input)) {
-    const r = await api('/api/admin-login', 'POST', { pass: input });
-    if (r.status === 200) {
-      let rec = null;
-      try { rec = await unwrapIdentity(input, r.wrapped); } catch {}
-      acct = { token: r.token, name: r.name, isAdmin: true, standalone: true };
-      try { localStorage.setItem(ACCT_KEY, JSON.stringify(acct)); } catch {}
-      if (rec) await applyAccountIdentity(rec);
-      $('roomInput').value = '';
-      updateAcctBtn();
-      const hn = $('homeNotice');
-      hn.textContent = '已切换为管理员账号。';
-      hn.style.display = 'block';
-      showSettingsView();
-      return;
-    }
-  }
   nick = $('nick').value.trim();
   roomName = input;
   if (!roomName) { alert('请填写房间号'); return; }
@@ -1903,21 +1682,6 @@ $('resumeBtn').onclick = async () => {
   }
   await enterRoom();
 };
-
-function setNotice(t) {
-  for (const id of ['noticeBar', 'chatNoticeBar']) {
-    const el = $(id);
-    el.textContent = t || '';
-    el.style.display = t ? 'block' : 'none';
-  }
-}
-(async () => {
-  try {
-    const r = await fetch('/api/notice');
-    const j = await r.json();
-    if (j && j.text) setNotice(j.text);
-  } catch {}
-})();
 
 // Arriving via an invite link: ?room=xxx#fp=yyy
 (async () => {

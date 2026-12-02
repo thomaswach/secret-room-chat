@@ -14,7 +14,7 @@ function join(room, id, size) {
     ws.on('message', d => {
       const f = JSON.parse(d.toString());
       frames.push(f);
-      if (!done && (f.type === 'peers' || f.type === 'room_full' || f.type === 'room_locked' || f.type === 'server_full')) {
+      if (!done && (f.type === 'peers' || f.type === 'room_full' || f.type === 'room_locked')) {
         done = true; res({ ws, outcome: f.type === 'peers' ? 'joined' : f.type, frames });
       }
     });

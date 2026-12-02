@@ -29,17 +29,11 @@ message content.
   triggers an email reminder (throttled to one per pair per 30 minutes).
   The same verified email enables account recovery — recovery resets the
   identity key, so old messages become undecryptable.
-- **Admin**: accounts listed in `ADMIN_USERS` get an admin section
-  (ban/unban, user list, usage panel, force everyone offline). A
-  standalone admin entrance (password only, typed into the room field on
-  the home page) works even while the account database is down. The
-  admin can also delete the entire site (five confirmations; wipes all
-  data and leaves a tombstone).
 
 ## Architecture
 
 - `server.js` — the whole backend: HTTP API + WebSocket relay
-  (`ws`), room/session state, accounts, admin. No build step.
+  (`ws`), room/session state, accounts. No build step.
 - `public/index.html` — the whole frontend: one self-contained page.
 - `crypto-fallback.js` — pure-JS ECDH/HKDF/AES-GCM used when WebCrypto
   is missing.
@@ -69,20 +63,12 @@ context; the bundled fallback exists for plain-HTTP LAN use).
 | `PORT` | Listen port (default `3000`) |
 | `UPSTASH_REDIS_REST_URL` | Upstash Redis REST URL (persistence) |
 | `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis REST token |
-| `ADMIN_USERS` | Comma-separated usernames granted the admin section |
-| `SEED_ADMIN_JSON` | Optional seeded admin account row (JSON: `name`, `salt`, `hash`, `pub`, `wrapped`, `created` — same shape a registration stores; `salt`/`hash` are the scrypt pair for the admin password). When unset, no account is seeded and the standalone admin entrance is disabled |
 | `SITE_URL` | Public base URL of the site, used in emails |
 | `BREVO_API_KEY` | Brevo API key (mail transport) |
 | `RESEND_API_KEY` | Resend API key (alternative mail transport) |
 | `MAIL_FROM` | Sender address for Brevo/Resend |
 | `MAIL_WEBHOOK_URL` | Alternative mail transport: POSTs `{to, subject, text}` as JSON |
 | `MAIL_DRY_RUN` | `1` = log emails instead of sending |
-| `GLOBAL_CAP` | Max members across all rooms (default `2500`) |
-
-Typical setup: register your admin account normally first (or generate
-a seed row with the same scrypt scheme as `hashPass` in `server.js`),
-put its username in `ADMIN_USERS`, and — if you want the standalone
-entrance — its stored row in `SEED_ADMIN_JSON`.
 
 ## Tests
 
@@ -91,7 +77,7 @@ their own server instance on a scratch port:
 
 ```sh
 node test-e2e.js
-node test-accounts.js   # admin section needs TEST_ADMIN_PASS (+ TEST_ADMIN_USER, default "admin")
+node test-accounts.js
 ```
 
 ## License

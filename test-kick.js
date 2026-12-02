@@ -42,7 +42,7 @@ async function join(c, room, id, extra) {
   const victimKicked = v.frames.some(f => f.type === 'kicked');
   console.log('victim got kicked frame:', victimKicked);
 
-  // Victim cannot rejoin (banned).
+  // Victim cannot rejoin (kicked out for the room lifetime).
   const v2 = client();
   const rejoin = await join(v2, room, 'vic00003');
   console.log('victim rejoin:', rejoin);

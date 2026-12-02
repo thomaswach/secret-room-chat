@@ -14,8 +14,6 @@ const PORT = process.env.PORT || 3000;
 const PUBLIC = path.join(__dirname, 'public');
 const HISTORY_TTL_MS = 168 * 3600 * 1000;
 const HISTORY_CAP = 1000;
-let globalCap = parseInt(process.env.GLOBAL_CAP || '2500', 10); // max members across ALL rooms combined; admin-adjustable (2–2000), persisted as sys:cap
-let fullLatch = false; // once the cap is hit, joins stay refused until total drops below the cap
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml' };
 
@@ -100,12 +98,6 @@ function tokenOf(req) {
 async function authUser(req) {
   const t = tokenOf(req);
   if (!t) return null;
-  const exp = adminSessions.get(t);
-  if (exp) {
-    if (exp > Date.now()) return SEED_ADMIN_ROW ? SEED_ADMIN_ROW.name : null;
-    adminSessions.delete(t);
-    return null;
-  }
   return (await kvGet('sess:' + t)) || null;
 }
 // Per-user session list so a password change or account deletion can
@@ -135,80 +127,7 @@ function passPolicyOk(p) {
   return typeof p === 'string' && p.length >= 6 && p.length <= 20 && /[a-zA-Z]/.test(p) && /^[!-~]+$/.test(p);
 }
 const PASS_ERR = '密码需为 6–20 位，必须包含英文字母，可含数字或符号';
-// Admin accounts: usernames in ADMIN_USERS (comma-separated env) get
-// the admin section in settings. One admin account can optionally be
-// seeded from the SEED_ADMIN_JSON env var — a JSON object shaped like a
-// registered account row ({"name","salt","hash","pub","wrapped",
-// "created"}), holding only a salted scrypt hash and the
-// password-wrapped identity, exactly like a normal registration; the
-// seed applies only when the account does not exist yet, so an in-app
-// password change permanently replaces it. With SEED_ADMIN_JSON unset
-// there is no seeded account and the standalone admin entrance below
-// is disabled.
-const ADMIN_USERS = new Set((process.env.ADMIN_USERS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean));
-const SEED_ADMIN_ROW = (() => {
-  try {
-    const r = JSON.parse(process.env.SEED_ADMIN_JSON || '');
-    if (r && typeof r.name === 'string' && r.salt && r.hash) return r;
-  } catch {}
-  return null;
-})();
-let allOffline = false; // admin "everyone out" switch: refuses all room joins while on
-let dead = false; // set by the admin nuke (or the sys:dead tombstone at boot): the site serves nothing
-// Standalone admin entrance: the admin password alone (checked against
-// the seed hash supplied via SEED_ADMIN_JSON) mints an in-memory session, so the
-// admin can always get in — even while the account database is down.
-// Sessions live only in RAM; a restart signs the admin out.
-const adminSessions = new Map(); // token -> expiry timestamp
-const adminLoginGuard = { fails: 0, lockUntil: 0 };
-let noticeText = ''; // site-wide announcement set by the admin; persisted as sys:notice
-async function kvWipeAll() {
-  if (!UP_URL) { memStore.clear(); return; }
-  await upCmd('FLUSHDB');
-}
-async function listAccounts() {
-  const rows = [];
-  if (!UP_URL) {
-    for (const [k, v] of memStore) {
-      if (k.startsWith('acct:')) { try { rows.push(JSON.parse(v)); } catch {} }
-    }
-    return rows;
-  }
-  let cursor = '0';
-  do {
-    const res = (await upCmd('SCAN', cursor, 'MATCH', 'acct:*', 'COUNT', 200)) || ['0', []];
-    cursor = res[0];
-    for (const k of res[1] || []) {
-      const v = await kvGet(k);
-      if (v) { try { rows.push(JSON.parse(v)); } catch {} }
-    }
-  } while (String(cursor) !== '0');
-  return rows;
-}
-async function requireAdmin(req, res) {
-  const name = await authUser(req);
-  if (!name || !ADMIN_USERS.has(name.toLowerCase())) { jsonRes(res, 403, { error: '无权限' }); return null; }
-  return name;
-}
 async function handleApi(req, res, url) {
-  if (url === '/api/admin-login' && req.method === 'POST') {
-    if (!SEED_ADMIN_ROW) return jsonRes(res, 404, { error: '管理员入口未启用' });
-    if (adminLoginGuard.lockUntil > Date.now()) return jsonRes(res, 429, { error: '尝试次数过多，请 10 分钟后再试' });
-    const b = await readBody(req);
-    const ok = await checkPass(String(b.pass || ''), SEED_ADMIN_ROW.salt, SEED_ADMIN_ROW.hash);
-    if (!ok) {
-      adminLoginGuard.fails++;
-      if (adminLoginGuard.fails >= 15) { adminLoginGuard.lockUntil = Date.now() + 600000; adminLoginGuard.fails = 0; }
-      return jsonRes(res, 401, { error: '密码不正确' });
-    }
-    adminLoginGuard.fails = 0;
-    const token = crypto.randomBytes(32).toString('hex');
-    adminSessions.set(token, Date.now() + 30 * 864e5);
-    return jsonRes(res, 200, { token, name: SEED_ADMIN_ROW.name, pub: SEED_ADMIN_ROW.pub, wrapped: SEED_ADMIN_ROW.wrapped, isAdmin: true, standalone: true });
-  }
-  if (url === '/api/notice' && req.method === 'GET') {
-    return jsonRes(res, 200, { text: noticeText });
-  }
   if (url === '/api/register' && req.method === 'POST') {
     const b = await readBody(req);
     const name = String(b.user || '');
@@ -225,7 +144,7 @@ async function handleApi(req, res, url) {
     const token = crypto.randomBytes(32).toString('hex');
     await kvSet('sess:' + token, name, 30 * 24 * 3600);
     await addSession(name, token);
-    return jsonRes(res, 200, { token, name, pub: b.pub, wrapped: b.wrapped, isAdmin: ADMIN_USERS.has(name.toLowerCase()) });
+    return jsonRes(res, 200, { token, name, pub: b.pub, wrapped: b.wrapped });
   }
   if (url === '/api/login' && req.method === 'POST') {
     const b = await readBody(req);
@@ -238,21 +157,18 @@ async function handleApi(req, res, url) {
     const row = JSON.parse(raw);
     if (!(await checkPass(pass, row.salt, row.hash))) { noteFail(key); return jsonRes(res, 401, { error: '用户名或密码不正确' }); }
     failMap.delete(key);
-    if (row.banned) return jsonRes(res, 403, { error: '该账号已被封禁' });
     const token = crypto.randomBytes(32).toString('hex');
     await kvSet('sess:' + token, row.name, 30 * 24 * 3600);
     await addSession(row.name, token);
-    return jsonRes(res, 200, { token, name: row.name, pub: row.pub, wrapped: row.wrapped, isAdmin: ADMIN_USERS.has(row.name.toLowerCase()) });
+    return jsonRes(res, 200, { token, name: row.name, pub: row.pub, wrapped: row.wrapped });
   }
   if (url === '/api/me' && req.method === 'GET') {
-    const t = tokenOf(req);
-    if (t && adminSessions.has(t) && SEED_ADMIN_ROW) return jsonRes(res, 200, { name: SEED_ADMIN_ROW.name, pub: SEED_ADMIN_ROW.pub, isAdmin: true, standalone: true });
     const name = await authUser(req);
     if (!name) return jsonRes(res, 401, { error: '未登录' });
     const raw = await kvGet('acct:' + name.toLowerCase());
     if (!raw) return jsonRes(res, 401, { error: '未登录' });
     const row = JSON.parse(raw);
-    return jsonRes(res, 200, { name: row.name, pub: row.pub, isAdmin: ADMIN_USERS.has(row.name.toLowerCase()), notifyEmail: row.notifyEmail || '' });
+    return jsonRes(res, 200, { name: row.name, pub: row.pub, notifyEmail: row.notifyEmail || '' });
   }
   // Email notifications (opt-in): the user stores a notification address
   // on their account, but it only becomes active after a one-time 6-digit
@@ -328,7 +244,7 @@ async function handleApi(req, res, url) {
     if (rateLimited(ipKey)) return jsonRes(res, 429, { error: '尝试次数过多，请 10 分钟后再试' });
     const raw = NAME_RE.test(name) ? await kvGet('acct:' + name.toLowerCase()) : null;
     const row = raw ? JSON.parse(raw) : null;
-    if (row && row.notifyEmail && !row.banned) {
+    if (row && row.notifyEmail) {
       const key = 'rcode:' + name.toLowerCase();
       const prev = JSON.parse((await kvGet(key)) || 'null');
       if (!prev || Date.now() - (prev.sentAt || 0) >= 60 * 1000) {
@@ -370,7 +286,6 @@ async function handleApi(req, res, url) {
     const raw = await kvGet('acct:' + name.toLowerCase());
     if (!raw) return jsonRes(res, 400, { error: '验证码已失效，请重新发送' });
     const row = JSON.parse(raw);
-    if (row.banned) return jsonRes(res, 403, { error: '该账号已被封禁' });
     const fresh = await hashPass(pass);
     row.salt = fresh.salt; row.hash = fresh.hash; row.pub = b.pub; row.wrapped = b.wrapped;
     await kvSet('acct:' + name.toLowerCase(), JSON.stringify(row));
@@ -380,12 +295,11 @@ async function handleApi(req, res, url) {
     const token = crypto.randomBytes(32).toString('hex');
     await kvSet('sess:' + token, row.name, 30 * 24 * 3600);
     await addSession(row.name, token);
-    return jsonRes(res, 200, { token, name: row.name, pub: row.pub, wrapped: row.wrapped, isAdmin: ADMIN_USERS.has(row.name.toLowerCase()) });
+    return jsonRes(res, 200, { token, name: row.name, pub: row.pub, wrapped: row.wrapped });
   }
   if (url === '/api/logout' && req.method === 'POST') {
     const t = tokenOf(req);
     if (t) {
-      adminSessions.delete(t);
       try {
         const name = await kvGet('sess:' + t);
         await kvDel('sess:' + t);
@@ -417,7 +331,6 @@ async function handleApi(req, res, url) {
   if (url === '/api/delete-account' && req.method === 'POST') {
     const name = await authUser(req);
     if (!name) return jsonRes(res, 401, { error: '未登录' });
-    if (ADMIN_USERS.has(name.toLowerCase())) return jsonRes(res, 400, { error: '管理员账号不能注销' });
     const b = await readBody(req);
     const key = 'pw:' + name.toLowerCase() + ':' + (req.socket.remoteAddress || '');
     if (rateLimited(key)) return jsonRes(res, 429, { error: '尝试次数过多，请 10 分钟后再试' });
@@ -500,110 +413,10 @@ async function handleApi(req, res, url) {
     }
     return jsonRes(res, 200, { ok: true, friends: myFriends });
   }
-  // ---------- Admin (usernames in ADMIN_USERS) ----------
-  if (url === '/api/admin/users' && req.method === 'GET') {
-    if (!(await requireAdmin(req, res))) return;
-    let rows;
-    try { rows = await listAccounts(); } catch { return jsonRes(res, 200, { users: [], dbDown: true }); }
-    const users = [];
-    for (const row of rows) {
-      const friends = JSON.parse((await kvGet('friends:' + row.name.toLowerCase())) || '[]');
-      const sess = JSON.parse((await kvGet('usess:' + row.name.toLowerCase())) || '[]');
-      users.push({ name: row.name, created: row.created || null, banned: !!row.banned, friends: friends.length, sessions: sess.length, admin: ADMIN_USERS.has(row.name.toLowerCase()) });
-    }
-    users.sort((a, b) => (a.created || 0) - (b.created || 0));
-    return jsonRes(res, 200, { users });
-  }
-  if (url === '/api/admin/stats' && req.method === 'GET') {
-    if (!(await requireAdmin(req, res))) return;
-    let rows = null;
-    try { rows = await listAccounts(); } catch {}
-    let online = 0;
-    for (const s of rooms.values()) online += s.size;
-    return jsonRes(res, 200, { accounts: rows ? rows.length : null, banned: rows ? rows.filter(r => r.banned).length : null, rooms: rooms.size, online, allOffline, cap: globalCap, notice: noticeText, dbDown: !rows });
-  }
-  if (url === '/api/admin/cap' && req.method === 'POST') {
-    if (!(await requireAdmin(req, res))) return;
-    const b = await readBody(req);
-    const n = Number(b.cap);
-    if (!Number.isInteger(n) || n < 2 || n > 2000) return jsonRes(res, 400, { error: '在线上限须为 2–2000 的整数' });
-    globalCap = n;
-    try { await kvSet('sys:cap', String(n)); } catch {}
-    return jsonRes(res, 200, { ok: true, cap: globalCap });
-  }
-  if (url === '/api/admin/notice' && req.method === 'POST') {
-    if (!(await requireAdmin(req, res))) return;
-    const b = await readBody(req);
-    noticeText = String(b.text || '').trim().slice(0, 200);
-    try { if (noticeText) await kvSet('sys:notice', noticeText); else await kvDel('sys:notice'); } catch {}
-    for (const c of wss.clients) { try { c.send(JSON.stringify({ type: 'notice', text: noticeText })); } catch {} }
-    return jsonRes(res, 200, { ok: true, text: noticeText });
-  }
-  if ((url === '/api/admin/ban' || url === '/api/admin/unban') && req.method === 'POST') {
-    if (!(await requireAdmin(req, res))) return;
-    const b = await readBody(req);
-    const target = String(b.name || '');
-    if (ADMIN_USERS.has(target.toLowerCase())) return jsonRes(res, 400, { error: '不能封禁管理员' });
-    const raw = await kvGet('acct:' + target.toLowerCase());
-    if (!raw) return jsonRes(res, 404, { error: '用户不存在' });
-    const row = JSON.parse(raw);
-    if (url === '/api/admin/ban') {
-      row.banned = true;
-      await kvSet('acct:' + target.toLowerCase(), JSON.stringify(row));
-      await dropSessions(row.name, null); // sign them out everywhere, now
-    } else {
-      delete row.banned;
-      await kvSet('acct:' + target.toLowerCase(), JSON.stringify(row));
-    }
-    return jsonRes(res, 200, { ok: true });
-  }
-  if (url === '/api/admin/all-offline' && req.method === 'POST') {
-    if (!(await requireAdmin(req, res))) return;
-    const b = await readBody(req);
-    allOffline = !!b.on;
-    if (allOffline) {
-      for (const c of wss.clients) {
-        try { c.send(JSON.stringify({ type: 'force_exit' })); } catch {}
-        try { c.close(); } catch {}
-      }
-    }
-    return jsonRes(res, 200, { ok: true, allOffline });
-  }
-  // One-click self-destruct: wipes every account/friend/session record,
-  // clears all rooms and retained ciphertext, deletes the app's own
-  // files from disk (best effort) and leaves a tombstone so restarts and
-  // redeploys stay dead. Requires the admin's password and the exact
-  // phrase — the five-step ceremony lives in the client.
-  if (url === '/api/admin/nuke' && req.method === 'POST') {
-    const admin = await requireAdmin(req, res);
-    if (!admin) return;
-    const b = await readBody(req);
-    if (String(b.confirm || '') !== '确认删除') return jsonRes(res, 400, { error: '确认文字不正确' });
-    const key = 'nuke:' + admin.toLowerCase();
-    if (rateLimited(key)) return jsonRes(res, 429, { error: '尝试次数过多，请 10 分钟后再试' });
-    let row = null;
-    try { const raw = await kvGet('acct:' + admin.toLowerCase()); row = raw ? JSON.parse(raw) : null; } catch {}
-    if (!row && adminSessions.has(tokenOf(req))) row = SEED_ADMIN_ROW;
-    if (!row || !(await checkPass(String(b.pass || ''), row.salt, row.hash))) { noteFail(key); return jsonRes(res, 403, { error: '密码不正确' }); }
-    dead = true;
-    for (const c of wss.clients) {
-      try { c.send(JSON.stringify({ type: 'force_exit' })); } catch {}
-      try { c.close(); } catch {}
-    }
-    rooms.clear(); roomMeta.clear(); history.clear(); readSets.clear(); purgeMarks.clear();
-    try { await kvWipeAll(); } catch {}
-    try { await kvSet('sys:dead', '1'); } catch {}
-    const filesDeleted = [], filesFailed = [];
-    for (const rel of ['server.js', 'package.json', path.join('public', 'index.html')]) {
-      try { fs.unlinkSync(path.join(__dirname, rel)); filesDeleted.push(rel); } catch { filesFailed.push(rel); }
-    }
-    return jsonRes(res, 200, { ok: true, filesDeleted, filesFailed });
-  }
   return jsonRes(res, 404, { error: 'not found' });
 }
 
 const server = http.createServer((req, res) => {
-  if (dead) { res.writeHead(404); return res.end('not found'); }
   const url = req.url.split('?')[0];
   if (url.startsWith('/api/')) {
     handleApi(req, res, url).catch((e) => { console.error('api error', url, e && e.message); try { jsonRes(res, 500, { error: '服务器错误，请稍后重试' }); } catch {} });
@@ -622,10 +435,10 @@ const rooms = new Map();   // roomId -> Set<ws> (live connections, one per membe
 // Room metadata outlives momentary disconnects: the member cap, the lock
 // and the known-member list are kept for up to 168h after the room empties,
 // so a brief dropout can never reset the cap or drop the lock.
-const roomMeta = new Map(); // roomId -> { size, locked, known:Set<uid>, owner, banned:Set<uid>, ts }
+const roomMeta = new Map(); // roomId -> { size, locked, known:Set<uid>, owner, kicked:Set<uid>, ts }
 function metaOf(room) {
   let m = roomMeta.get(room);
-  if (!m) { m = { size: null, locked: false, known: new Set(), owner: null, banned: new Set(), ts: Date.now() }; roomMeta.set(room, m); }
+  if (!m) { m = { size: null, locked: false, known: new Set(), owner: null, kicked: new Set(), ts: Date.now() }; roomMeta.set(room, m); }
   m.ts = Date.now();
   return m;
 }
@@ -735,10 +548,8 @@ async function maybeNotify(roomId, senderWs) {
 }
 
 wss.on('connection', (ws) => {
-  if (dead) { try { ws.close(); } catch {} return; }
   ws.isAlive = true;
   ws.on('pong', () => { ws.isAlive = true; });
-  if (noticeText) { try { ws.send(JSON.stringify({ type: 'notice', text: noticeText })); } catch {} }
   let room = null;
   ws.on('message', (data) => {
     let msg;
@@ -750,10 +561,7 @@ wss.on('connection', (ws) => {
       const t = msg.token;
       (async () => {
         try {
-          let name = null;
-          const exp = adminSessions.get(t);
-          if (exp && exp > Date.now() && SEED_ADMIN_ROW) name = SEED_ADMIN_ROW.name;
-          else name = await kvGet('sess:' + t);
+          const name = await kvGet('sess:' + t);
           if (name) {
             ws._acctName = name;
             if (ws._uid) await kvSet('uid2name:' + ws._uid, name);
@@ -763,10 +571,9 @@ wss.on('connection', (ws) => {
       return;
     }
     if (msg.type === 'join' && typeof msg.room === 'string' && /^[a-zA-Z0-9_-]{4,64}$/.test(msg.room)) {
-      if (allOffline) { ws.send(JSON.stringify({ type: 'all_offline' })); return; }
       const uid = String(msg.id || '').slice(0, 8);
       const meta = metaOf(msg.room);
-      if (meta.banned.has(uid)) {
+      if (meta.kicked.has(uid)) {
         ws.send(JSON.stringify({ type: 'kicked' }));
         return;
       }
@@ -793,14 +600,6 @@ wss.on('connection', (ws) => {
         }
       }
       if (!alreadyIn) {
-        let totalMembers = 0;
-        for (const s of rooms.values()) totalMembers += s.size;
-        if (fullLatch && totalMembers < globalCap) fullLatch = false;
-        if (!fullLatch && totalMembers >= globalCap) fullLatch = true;
-        if (fullLatch) {
-          ws.send(JSON.stringify({ type: 'server_full' }));
-          return;
-        }
         if (roomSet.size >= cap) {
           ws.send(JSON.stringify({ type: 'room_full' }));
           return;
@@ -869,13 +668,13 @@ wss.on('connection', (ws) => {
       return;
     }
     // The room owner can kick a member: they are disconnected at once and
-    // banned for the room's lifetime (rejoining with the link won't work).
+    // blocked for the room's lifetime (rejoining with the link won't work).
     if (msg.type === 'kick' && room) {
       const meta = roomMeta.get(room);
       if (meta && meta.owner && meta.owner === ws._uid) {
         const targetUid = String(msg.target || '').slice(0, 8);
         if (targetUid && targetUid !== ws._uid) {
-          meta.banned.add(targetUid);
+          meta.kicked.add(targetUid);
           meta.known.delete(targetUid);
           const roomSet = rooms.get(room);
           if (roomSet) {
@@ -945,15 +744,4 @@ wss.on('connection', (ws) => {
   });
 });
 
-// Boot: a tombstone from a past nuke keeps the site dead across
-// restarts and redeploys; only seed the admin account on a live site.
-(async () => {
-  try { if ((await kvGet('sys:dead')) === '1') dead = true; } catch {}
-  try {
-    const savedCap = parseInt((await kvGet('sys:cap')) || '', 10);
-    if (Number.isInteger(savedCap) && savedCap >= 2 && savedCap <= 2000) globalCap = savedCap;
-  } catch {}
-  try { const n = await kvGet('sys:notice'); if (n) noticeText = String(n).slice(0, 200); } catch {}
-  if (!dead && SEED_ADMIN_ROW) { try { await kvSetNx('acct:' + SEED_ADMIN_ROW.name.toLowerCase(), JSON.stringify(SEED_ADMIN_ROW)); } catch {} }
-  server.listen(PORT, () => console.log('listening on', PORT, dead ? '(dead)' : ''));
-})();
+server.listen(PORT, () => console.log('listening on', PORT));

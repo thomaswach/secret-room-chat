@@ -2,7 +2,6 @@
 // (in-memory store fallback — no Upstash env needed locally).
 const PORT = process.env.TEST_PORT || 3210;
 const BASE = 'http://127.0.0.1:' + PORT;
-const ADMIN_USER = process.env.TEST_ADMIN_USER || 'admin';
 
 async function api(method, path, body, token) {
   const r = await fetch(BASE + path, {
@@ -120,71 +119,6 @@ function need(cond, msg) { if (!cond) throw new Error(msg); }
   need(reReg.status === 200, 'username is free again after deletion');
   console.log('DELETE-ACCOUNT PASS');
 
-  // --- admin (only when the admin password is provided via env) ---
-  if (process.env.TEST_ADMIN_PASS) {
-    const WebSocket = require('ws');
-    const adm = await api('POST', '/api/login', { user: ADMIN_USER, pass: process.env.TEST_ADMIN_PASS });
-    need(adm.status === 200 && adm.json.isAdmin === true, 'admin login + isAdmin: ' + JSON.stringify(adm).slice(0, 120));
-    const admBad = await api('POST', '/api/login', { user: ADMIN_USER, pass: 'wrong-admin-1' });
-    need(admBad.status === 401, 'admin wrong password should be 401');
-    const users = await api('GET', '/api/admin/users', null, adm.json.token);
-    need(users.status === 200 && users.json.users.some(u => u.name === 'alice01') && users.json.users.some(u => u.name === ADMIN_USER && u.admin), 'admin users list');
-    const noPerm = await api('GET', '/api/admin/users', null, login.json.token);
-    need(noPerm.status === 403, 'non-admin should get 403, got ' + noPerm.status);
-    const stats = await api('GET', '/api/admin/stats', null, adm.json.token);
-    need(stats.status === 200 && typeof stats.json.accounts === 'number' && stats.json.allOffline === false, 'admin stats: ' + JSON.stringify(stats.json));
-    const banSelf = await api('POST', '/api/admin/ban', { name: ADMIN_USER }, adm.json.token);
-    need(banSelf.status === 400, 'banning an admin should be 400');
-    const victim = await api('POST', '/api/login', { user: 'alice01', pass: 'secret-pass-1' });
-    need(victim.status === 200, 'victim pre-ban login');
-    const ban = await api('POST', '/api/admin/ban', { name: 'alice01' }, adm.json.token);
-    need(ban.status === 200, 'ban alice');
-    const victimMe = await api('GET', '/api/me', null, victim.json.token);
-    need(victimMe.status === 401, 'banned user sessions must be dropped, got ' + victimMe.status);
-    const victimLogin = await api('POST', '/api/login', { user: 'alice01', pass: 'secret-pass-1' });
-    need(victimLogin.status === 403, 'banned user login should be 403, got ' + victimLogin.status);
-    const unban = await api('POST', '/api/admin/unban', { name: 'alice01' }, adm.json.token);
-    need(unban.status === 200, 'unban alice');
-    const victimBack = await api('POST', '/api/login', { user: 'alice01', pass: 'secret-pass-1' });
-    need(victimBack.status === 200, 'unbanned user can log in again');
-    console.log('ADMIN-BAN PASS');
-
-    const on = await api('POST', '/api/admin/all-offline', { on: true }, adm.json.token);
-    need(on.status === 200 && on.json.allOffline === true, 'all-offline on');
-    const joinFrame = await new Promise((resolve, reject) => {
-      const ws = new WebSocket('ws://127.0.0.1:' + PORT);
-      const to = setTimeout(() => reject(new Error('ws timeout')), 3000);
-      ws.on('open', () => ws.send(JSON.stringify({ type: 'join', room: 'admroom1', id: 'admusr01' })));
-      ws.on('message', d => { clearTimeout(to); ws.close(); resolve(JSON.parse(d)); });
-      ws.on('error', reject);
-    });
-    need(joinFrame.type === 'all_offline', 'join while all-offline should be refused, got ' + JSON.stringify(joinFrame));
-    const off = await api('POST', '/api/admin/all-offline', { on: false }, adm.json.token);
-    need(off.status === 200 && off.json.allOffline === false, 'all-offline off');
-    const joinFrame2 = await new Promise((resolve, reject) => {
-      const ws = new WebSocket('ws://127.0.0.1:' + PORT);
-      const to = setTimeout(() => reject(new Error('ws timeout 2')), 3000);
-      ws.on('open', () => ws.send(JSON.stringify({ type: 'join', room: 'admroom1', id: 'admusr01' })));
-      ws.on('message', d => { clearTimeout(to); ws.close(); resolve(JSON.parse(d)); });
-      ws.on('error', reject);
-    });
-    need(joinFrame2.type === 'peers', 'join after restore should work, got ' + JSON.stringify(joinFrame2));
-    console.log('ADMIN-ALL-OFFLINE PASS');
-
-    const capLow = await api('POST', '/api/admin/cap', { cap: 1 }, adm.json.token);
-    need(capLow.status === 400, 'cap 1 should be 400, got ' + capLow.status);
-    const capHigh = await api('POST', '/api/admin/cap', { cap: 2001 }, adm.json.token);
-    need(capHigh.status === 400, 'cap 2001 should be 400, got ' + capHigh.status);
-    const capFrac = await api('POST', '/api/admin/cap', { cap: 3.5 }, adm.json.token);
-    need(capFrac.status === 400, 'cap 3.5 should be 400, got ' + capFrac.status);
-    const capSet = await api('POST', '/api/admin/cap', { cap: 137 }, adm.json.token);
-    need(capSet.status === 200 && capSet.json.cap === 137, 'cap set 137: ' + JSON.stringify(capSet));
-    const stats2 = await api('GET', '/api/admin/stats', null, adm.json.token);
-    need(stats2.json.cap === 137, 'stats should report cap 137, got ' + JSON.stringify(stats2.json));
-    const capBack = await api('POST', '/api/admin/cap', { cap: 2000 }, adm.json.token);
-    need(capBack.status === 200 && capBack.json.cap === 2000, 'cap restore 2000');
-    console.log('ADMIN-CAP PASS');
-  }
   console.log('ALL PASS');
   process.exit(0);
 })().catch(e => { console.error('FAIL', e.message); process.exit(1); });
